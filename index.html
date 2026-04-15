@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus Scholar v2 | Global Education Pathways</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#0d1117; --ink-mid:#3d4a5c; --ink-light:#8896aa;
+  --paper:#fafaf8; --surface:#ffffff;
+  --gold:#c9942a; --gold-light:#f5e6cc; --gold-mid:#e8b96a;
+  --emerald:#1a6b4a; --emerald-light:#d4ede4;
+  --sky:#1a4f8b; --sky-light:#dde8f5;
+  --rose:#8b1a3a; --rose-light:#f5dde4;
+  --amber:#b85c00; --amber-light:#fdefd9;
+  --purple:#4a1a8b; --purple-light:#ede8f5;
+  --teal:#0e6b6b; --teal-light:#d4edec;
+  --border:#e4e4dc;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.06);
+  --shadow:0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.12);
+  --radius:12px; --radius-lg:20px; --radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+/* SPLASH */
+.splash{position:fixed;inset:0;z-index:9000;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.6s,visibility 0.6s;overflow-y:auto;}
+.splash.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-inner{text-align:center;max-width:960px;padding:48px 24px;}
+.splash-wordmark{font-family:'DM Serif Display',serif;font-size:clamp(2.4rem,6vw,4.5rem);color:#fff;letter-spacing:-0.02em;margin-bottom:8px;}
+.splash-wordmark span{color:var(--gold-mid);font-style:italic;}
+.splash-tagline{color:#8896aa;font-size:1.05rem;margin-bottom:12px;font-weight:300;}
+.splash-version{display:inline-block;background:rgba(201,148,42,0.2);color:var(--gold-mid);border:1px solid rgba(201,148,42,0.3);padding:4px 14px;border-radius:100px;font-size:0.75rem;font-weight:600;letter-spacing:0.08em;margin-bottom:40px;}
+.splash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:40px;}
+.splash-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:var(--radius-lg);padding:20px;text-align:left;}
+.splash-card .si{font-size:1.6rem;margin-bottom:10px;}
+.splash-card h3{color:#fff;font-size:0.88rem;font-weight:600;margin-bottom:4px;}
+.splash-card p{color:#8896aa;font-size:0.76rem;line-height:1.5;}
+.btn-splash{background:var(--gold);color:var(--ink);border:none;padding:16px 44px;border-radius:100px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;}
+.btn-splash:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,148,42,0.4);}
+
+/* APP */
+.app{display:none;flex-direction:column;min-height:100vh;}
+.app.visible{display:flex;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:var(--shadow-sm);}
+.topbar-brand{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--ink);}
+.topbar-brand em{color:var(--gold);font-style:italic;}
+.topbar-brand sup{font-family:'DM Sans',sans-serif;font-size:0.6rem;font-weight:700;color:var(--gold);vertical-align:super;letter-spacing:0.05em;}
+.topbar-nav{display:flex;gap:6px;}
+.nav-tab{padding:7px 15px;border-radius:100px;font-size:0.82rem;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all 0.15s;color:var(--ink-mid);background:transparent;}
+.nav-tab.active{background:var(--ink);color:#fff;}
+.nav-tab:hover:not(.active){background:var(--paper);border-color:var(--border);}
+.btn-adv{padding:7px 16px;border-radius:100px;font-size:0.82rem;font-weight:600;cursor:pointer;border:1.5px solid var(--gold);color:var(--gold);background:transparent;transition:all 0.15s;}
+.btn-adv:hover{background:var(--gold);color:#fff;}
+
+/* MAIN LAYOUTS */
+.portal{flex:1;display:flex;overflow:hidden;}
+.sidebar{width:290px;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;flex-shrink:0;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+.right-panel{width:320px;background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;padding:20px;flex-shrink:0;}
+@media(max-width:1200px){.right-panel{display:none;}}
+@media(max-width:900px){.sidebar{display:none;}.content{padding:16px;}}
+
+/* CARDS */
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:22px;margin-bottom:18px;border:1px solid var(--border);box-shadow:var(--shadow-sm);}
+.card-title{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--ink);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+
+/* FORMS */
+.fl{display:block;font-size:0.74rem;font-weight:700;color:var(--ink-light);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.fi,.fs,.fta{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.86rem;color:var(--ink);background:var(--paper);transition:border-color 0.15s;margin-bottom:0;}
+.fi:focus,.fs:focus,.fta:focus{outline:none;border-color:var(--gold);background:#fff;}
+.fta{min-height:90px;resize:vertical;line-height:1.6;}
+.fg{margin-bottom:12px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:100px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.82rem;cursor:pointer;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--ink);color:#fff;}
+.btn-primary:hover{background:#1e2d3d;}
+.btn-gold{background:var(--gold);color:#fff;}
+.btn-gold:hover{background:#b07d1e;}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--ink-mid);}
+.btn-outline:hover{border-color:var(--ink);color:var(--ink);}
+.btn-green{background:var(--emerald);color:#fff;}
+.btn-red{background:var(--rose);color:#fff;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-sm{padding:6px 13px;font-size:0.76rem;}
+.btn-xs{padding:3px 9px;font-size:0.7rem;}
+.btn-block{width:100%;justify-content:center;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 9px;border-radius:100px;font-size:0.69rem;font-weight:700;}
+.bg-green{background:var(--emerald-light);color:var(--emerald);}
+.bg-blue{background:var(--sky-light);color:var(--sky);}
+.bg-gold{background:var(--gold-light);color:var(--amber);}
+.bg-gray{background:var(--paper);border:1px solid var(--border);color:var(--ink-mid);}
+.bg-red{background:var(--rose-light);color:var(--rose);}
+.bg-purple{background:var(--purple-light);color:var(--purple);}
+.bg-teal{background:var(--teal-light);color:var(--teal);}
+
+/* TABS */
+.tab-group{display:flex;gap:3px;margin-bottom:18px;background:var(--paper);border-radius:100px;padding:4px;border:1px solid var(--border);}
+.tab-btn{flex:1;padding:7px 10px;border-radius:100px;font-size:0.79rem;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--ink-mid);transition:all 0.15s;text-align:center;white-space:nowrap;}
+.tab-btn.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm);}
+
+/* OPPORTUNITY CARD */
+.opp-card{border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px;cursor:pointer;transition:all 0.15s;background:var(--surface);}
+.opp-card:hover{border-color:var(--gold);transform:translateY(-1px);box-shadow:var(--shadow);}
+.opp-card.saved{border-color:var(--gold);background:#fffdf7;}
+.opp-title{font-weight:600;font-size:0.89rem;color:var(--ink);line-height:1.3;margin-bottom:4px;}
+.opp-meta{font-size:0.75rem;color:var(--ink-light);margin-bottom:8px;}
+.opp-coverage{font-size:0.75rem;color:var(--ink-mid);margin-bottom:8px;font-style:italic;}
+.match-score{font-size:1.05rem;font-weight:700;color:var(--ink);}
+.match-lbl{font-size:0.65rem;color:var(--ink-light);}
+.prog-bar{height:4px;background:var(--paper);border-radius:4px;margin-top:8px;border:1px solid var(--border);}
+.prog-fill{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--emerald));}
+
+/* SIDEBAR */
+.sb-section{padding:14px 18px;border-bottom:1px solid var(--border);}
+.sb-label{font-size:0.69rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-light);margin-bottom:10px;}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:10px;}
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px;}
+.stat-box{background:var(--paper);border-radius:var(--radius-sm);padding:8px;text-align:center;border:1px solid var(--border);}
+.stat-num{font-size:1.2rem;font-weight:700;color:var(--ink);}
+.stat-lbl{font-size:0.62rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:0.04em;}
+.chip{padding:4px 11px;border-radius:100px;font-size:0.74rem;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--ink-mid);transition:all 0.12s;font-weight:500;display:inline-block;margin:3px 2px;}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* PIPELINE */
+.stage-bar{display:flex;gap:0;margin:8px 0;}
+.stage-seg{flex:1;height:5px;background:var(--border);}
+.stage-seg:first-child{border-radius:4px 0 0 4px;}
+.stage-seg:last-child{border-radius:0 4px 4px 0;}
+.stage-seg.done{background:var(--emerald);}
+.stage-seg.cur{background:var(--gold);}
+
+/* CHECKLIST */
+.cl{list-style:none;}
+.cl li{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--paper);font-size:0.83rem;}
+.cl li:last-child{border:none;}
+.chkbox{width:17px;height:17px;border-radius:4px;border:2px solid var(--border);cursor:pointer;appearance:none;flex-shrink:0;transition:all 0.12s;}
+.chkbox:checked{background:var(--emerald);border-color:var(--emerald);}
+.done-lbl{text-decoration:line-through;color:var(--ink-light);}
+
+/* CRM */
+.crm-wrap{display:grid;grid-template-columns:270px 1fr;height:calc(100vh - 60px);width:100%;}
+.crm-sidebar{border-right:1px solid var(--border);overflow-y:auto;background:var(--surface);display:flex;flex-direction:column;}
+.crm-main{overflow-y:auto;padding:22px;background:var(--paper);}
+.crm-search{padding:10px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:10;}
+.crm-filters{padding:8px 14px;border-bottom:1px solid var(--border);display:flex;gap:5px;flex-wrap:wrap;}
+.fchip{padding:3px 9px;border-radius:100px;font-size:0.7rem;font-weight:700;cursor:pointer;border:1.5px solid var(--border);color:var(--ink-mid);background:transparent;transition:all 0.12s;white-space:nowrap;}
+.fchip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.crm-count{padding:6px 14px;font-size:0.72rem;color:var(--ink-light);border-bottom:1px solid var(--border);}
+.client-row{padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;}
+.client-row:hover{background:var(--paper);}
+.client-row.active{background:var(--gold-light);border-left:3px solid var(--gold);}
+.client-row.archived{opacity:0.6;background:#f8f8f4;}
+.cn{font-weight:600;font-size:0.86rem;}
+.cs{font-size:0.73rem;color:var(--ink-mid);margin-top:2px;}
+.ctags{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap;}
+.flag{display:inline-block;width:7px;height:7px;border-radius:50%;}
+.flag-urgent{background:var(--rose);}
+.flag-normal{background:var(--gold);}
+.flag-idle{background:var(--border);}
+.flag-archived{background:var(--purple);}
+
+/* ADV TABS */
+.adv-tabs{display:flex;gap:4px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px;}
+.adv-tab{padding:7px 14px;border-radius:100px;font-size:0.79rem;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:transparent;color:var(--ink-mid);white-space:nowrap;transition:all 0.12s;}
+.adv-tab.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* KANBAN */
+.kanban{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;overflow-x:auto;min-width:600px;}
+.k-col{background:var(--paper);border-radius:var(--radius);padding:10px;min-height:200px;border:1px solid var(--border);}
+.k-col-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-mid);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+.k-card{background:var(--surface);border-radius:var(--radius-sm);padding:9px;margin-bottom:7px;border:1px solid var(--border);font-size:0.78rem;cursor:pointer;transition:box-shadow 0.1s;}
+.k-card:hover{box-shadow:var(--shadow);}
+.k-card.archived-card{opacity:0.5;border-style:dashed;}
+
+/* ARCHIVE */
+.archive-banner{background:linear-gradient(135deg,var(--purple-light),var(--teal-light));border:1px solid var(--purple);border-radius:var(--radius);padding:16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;}
+.archive-banner .icon{font-size:1.8rem;}
+.outcome-box{border:2px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;cursor:pointer;transition:all 0.15s;}
+.outcome-box:hover{border-color:var(--gold);}
+.outcome-box.selected{border-color:var(--emerald);background:var(--emerald-light);}
+
+/* ALUMNI */
+.alumni-card{background:linear-gradient(135deg,var(--emerald-light),var(--sky-light));border:1px solid var(--emerald);border-radius:var(--radius-lg);padding:18px;margin-bottom:12px;}
+.alumni-name{font-family:'DM Serif Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:4px;}
+.alumni-meta{font-size:0.78rem;color:var(--ink-mid);}
+.alumni-win{font-size:0.82rem;font-weight:600;color:var(--emerald);margin-top:6px;}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:20px;}
+.stats-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm);}
+.stats-tile .num{font-family:'DM Serif Display',serif;font-size:1.9rem;color:var(--ink);}
+.stats-tile .lbl{font-size:0.66rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:0.04em;margin-top:2px;}
+
+/* GAUGE */
+.gauge{text-align:center;padding:12px 0;}
+.gauge-num{font-family:'DM Serif Display',serif;font-size:2.6rem;color:var(--ink);line-height:1;}
+.gauge-lbl{font-size:0.74rem;color:var(--ink-light);text-transform:uppercase;letter-spacing:0.06em;margin-top:3px;}
+.gauge-wrap{background:var(--paper);border-radius:100px;height:7px;margin:10px 0 4px;border:1px solid var(--border);}
+.gauge-fill{height:7px;border-radius:100px;background:linear-gradient(90deg,var(--gold),var(--emerald));transition:width 0.5s;}
+
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal.open{display:flex;}
+.modal-box{background:var(--surface);border-radius:var(--radius-lg);padding:28px;max-width:540px;width:92%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:popIn 0.2s ease;}
+@keyframes popIn{from{transform:scale(0.95);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:16px;}
+
+/* TOAST */
+.toast-stack{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:6px;}
+.toast{background:var(--ink);color:#fff;padding:10px 18px;border-radius:100px;font-size:0.82rem;font-weight:500;box-shadow:var(--shadow-lg);animation:toastIn 0.3s ease;max-width:300px;}
+.toast.ok{background:var(--emerald);}
+.toast.err{background:var(--rose);}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0;}to{transform:translateX(0);opacity:1;}}
+
+/* MISC */
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+.drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all 0.15s;font-size:0.82rem;color:var(--ink-mid);}
+.drop-zone:hover{border-color:var(--gold);background:var(--gold-light);}
+.note-item{background:var(--paper);border-radius:var(--radius-sm);padding:10px;margin-bottom:7px;border:1px solid var(--border);font-size:0.8rem;}
+.note-date{font-size:0.68rem;color:var(--ink-light);margin-bottom:3px;}
+.letter-editor{border:1.5px solid var(--border);border-radius:var(--radius);padding:18px;min-height:380px;font-family:'DM Sans',sans-serif;line-height:1.8;font-size:0.86rem;color:var(--ink);background:var(--surface);outline:none;}
+.letter-editor:focus{border-color:var(--gold);}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink-light);}
+.empty-state .ei{font-size:2.2rem;margin-bottom:10px;}
+.empty-state p{font-size:0.85rem;line-height:1.6;}
+.dl-dot{display:inline-block;width:6px;height:6px;border-radius:50%;vertical-align:middle;margin-right:3px;}
+.dl-soon{background:var(--rose);}
+.dl-mod{background:var(--gold);}
+.dl-far{background:var(--emerald);}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+table{width:100%;border-collapse:collapse;font-size:0.82rem;}
+td{padding:6px 4px;border-bottom:1px solid var(--paper);}
+td:first-child{color:var(--ink-light);width:38%;}
+.success-ring{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;font-size:1rem;}
+.country-flag{font-size:1.1rem;}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="splash">
+  <div class="splash-inner">
+    <div class="splash-wordmark">Nexus <span>Scholar</span> <sup style="font-family:'DM Sans';font-size:0.5em;color:var(--gold-mid);font-style:normal;">v2</sup></div>
+    <p class="splash-tagline">SDG 4 · Inclusive Global Education — Leaving No One Behind</p>
+    <div class="splash-version">100+ REAL OPPORTUNITIES · ARCHIVE & ALUMNI · ADVISOR CRM</div>
+    <div class="splash-grid">
+      <div class="splash-card"><div class="si">🏆</div><h3>Full Scholarships</h3><p>100+ fully funded awards globally</p></div>
+      <div class="splash-card"><div class="si">💳</div><h3>Fee-Paying Pathways</h3><p>Self-funded & employer-sponsored programmes</p></div>
+      <div class="splash-card"><div class="si">⚖️</div><h3>Partial Bursaries</h3><p>Tuition waivers & departmental grants</p></div>
+      <div class="splash-card"><div class="si">🤝</div><h3>Student Loans</h3><p>International finance without cosigners</p></div>
+      <div class="splash-card"><div class="si">🎓</div><h3>Alumni Archive</h3><p>Track outcomes, completions & referrals</p></div>
+      <div class="splash-card"><div class="si">📊</div><h3>Advisor CRM</h3><p>Manage 1,000+ clients with full pipeline</p></div>
+    </div>
+    <button class="btn-splash" id="splashEnterBtn">Begin Your Journey →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="app">
+
+  <div class="topbar">
+    <div class="topbar-brand">Nexus <em>Scholar</em> <sup>v2</sup></div>
+    <div class="topbar-nav">
+      <button class="nav-tab active" id="navStudent" onclick="switchPortal('student')">My Journey</button>
+      <button class="nav-tab" id="navAdvisor" onclick="switchPortal('advisor')">Advisor Portal</button>
+    </div>
+    <button class="btn-adv" id="advisorAccessBtn">🔐 Advisor Login</button>
+  </div>
+
+  <!-- STUDENT PORTAL -->
+  <div id="studentPortal" class="portal">
+    <div class="sidebar" id="studentSidebar">
+      <div class="sb-section">
+        <div class="sb-label">Your Profile</div>
+        <div class="avatar" id="profileAvatar">?</div>
+        <div style="font-weight:600;font-size:0.92rem;" id="profileNameDisplay">Complete your profile</div>
+        <div style="font-size:0.75rem;color:var(--ink-mid);margin-top:2px;" id="profileSubDisplay">—</div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="stat-num" id="statApps">0</div><div class="stat-lbl">Applied</div></div>
+          <div class="stat-box"><div class="stat-num" id="statSaved">0</div><div class="stat-lbl">Saved</div></div>
+          <div class="stat-box"><div class="stat-num" id="statReadiness">—</div><div class="stat-lbl">Ready</div></div>
+        </div>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Profile Setup</div>
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="sName" placeholder="Your full name"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="sEmail" placeholder="email@example.com" type="email"></div>
+        <div class="fg"><label class="fl">Home Country</label>
+          <select class="fs" id="sOrigin">
+            <option value="">Select country</option>
+            <option value="ghana">Ghana</option><option value="kenya">Kenya</option>
+            <option value="nigeria">Nigeria</option><option value="ethiopia">Ethiopia</option>
+            <option value="rwanda">Rwanda</option><option value="uganda">Uganda</option>
+            <option value="tanzania">Tanzania</option><option value="zambia">Zambia</option>
+            <option value="india">India</option><option value="bangladesh">Bangladesh</option>
+            <option value="pakistan">Pakistan</option><option value="nepal">Nepal</option>
+            <option value="srilanka">Sri Lanka</option><option value="other">Other</option>
+          </select>
+        </div>
+        <div class="frow">
+          <div class="fg"><label class="fl">Degree</label>
+            <select class="fs" id="sDegree">
+              <option value="bachelor">Bachelor's</option>
+              <option value="master" selected>Master's</option>
+              <option value="phd">PhD</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Exp (yrs)</label><input class="fi" id="sExp" type="number" value="0" min="0"></div>
+        </div>
+        <div class="fg"><label class="fl">English Score</label>
+          <select class="fs" id="sIelts">
+            <option value="0">No English test yet</option>
+            <option value="5.5">IELTS / TOEFL ~5.5</option><option value="6.0">IELTS 6.0</option>
+            <option value="6.5">IELTS 6.5</option><option value="7.0">IELTS 7.0</option><option value="7.5">IELTS 7.5+</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Annual Budget for Fees (USD)</label>
+          <select class="fs" id="sBudget">
+            <option value="0">Scholarship only — no budget</option>
+            <option value="5000">Up to $5,000/yr</option><option value="10000">Up to $10,000/yr</option>
+            <option value="20000">Up to $20,000/yr</option><option value="35000">Up to $35,000/yr</option>
+            <option value="999999">No limit — fully self-funded</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Fields of Study</label>
+          <input class="fi" id="sF1" placeholder="e.g. Public Health" style="margin-bottom:5px;">
+          <input class="fi" id="sF2" placeholder="e.g. Computer Science" style="margin-bottom:5px;">
+          <input class="fi" id="sF3" placeholder="e.g. Economics">
+        </div>
+        <button class="btn btn-primary btn-block" id="saveProfileBtn" style="margin-top:4px;">Save & Find Opportunities</button>
+      </div>
+      <div class="sb-section">
+        <div class="sb-label">Target Regions</div>
+        <div id="countryChips"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="clearCountries()">Clear All</button>
+      </div>
+    </div>
+
+    <div class="content" id="studentContent">
+      <div class="tab-group" id="studentTabGroup">
+        <button class="tab-btn active" onclick="showSTab('discover')">🔍 Discover</button>
+        <button class="tab-btn" onclick="showSTab('applications')">📋 Applications</button>
+        <button class="tab-btn" onclick="showSTab('documents')">📁 Documents</button>
+        <button class="tab-btn" onclick="showSTab('calendar')">📅 Deadlines</button>
+      </div>
+
+      <div id="tab-discover">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+          <span style="font-size:0.72rem;color:var(--ink-light);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Pathway:</span>
+          <button class="fchip on" data-pt="all" onclick="setPF('all',this)">All</button>
+          <button class="fchip" data-pt="scholarship" onclick="setPF('scholarship',this)">🏆 Scholarship</button>
+          <button class="fchip" data-pt="partial" onclick="setPF('partial',this)">⚖️ Partial</button>
+          <button class="fchip" data-pt="feepay" onclick="setPF('feepay',this)">💳 Fee-Paying</button>
+          <button class="fchip" data-pt="loan" onclick="setPF('loan',this)">🤝 Loan</button>
+          <span style="font-size:0.72rem;color:var(--ink-light);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-left:8px;">Region:</span>
+          <span id="activeRegionBadge" style="font-size:0.76rem;color:var(--ink-mid);">All regions</span>
+        </div>
+        <div id="discoverCount" style="font-size:0.76rem;color:var(--ink-light);margin-bottom:10px;"></div>
+        <div id="discoverGrid"></div>
+      </div>
+
+      <div id="tab-applications" style="display:none;"><div id="appsPipeline"></div></div>
+
+      <div id="tab-documents" style="display:none;">
+        <div class="card">
+          <div class="card-title">📁 My Documents</div>
+          <div class="drop-zone" onclick="document.getElementById('sFileIn').click()">
+            <div style="font-size:1.8rem;margin-bottom:6px;">📎</div>
+            <p>Click to upload CV, Transcripts, Certificates, Passport copy</p>
+          </div>
+          <input type="file" id="sFileIn" style="display:none" multiple>
+          <div id="sDocList" style="margin-top:10px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">✅ Document Readiness</div>
+          <ul class="cl" id="docCL">
+            <li><input type="checkbox" class="chkbox" id="ck_cv" onchange="updateDocR()"><label for="ck_cv">Updated CV / Résumé</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_tr" onchange="updateDocR()"><label for="ck_tr">Academic Transcripts & Certificates</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_en" onchange="updateDocR()"><label for="ck_en">English Language Certificate</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_ref" onchange="updateDocR()"><label for="ck_ref">2 × Reference / Recommendation Letters</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_pp" onchange="updateDocR()"><label for="ck_pp">Passport (valid 2+ years)</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_ps" onchange="updateDocR()"><label for="ck_ps">Personal Statement / Motivation Letter</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_fin" onchange="updateDocR()"><label for="ck_fin">Financial Evidence (for fee-paying)</label></li>
+            <li><input type="checkbox" class="chkbox" id="ck_med" onchange="updateDocR()"><label for="ck_med">Medical Certificate (some programmes)</label></li>
+          </ul>
+          <div class="gauge" style="margin-top:12px;">
+            <div class="gauge-num" id="docRNum">0%</div>
+            <div class="gauge-lbl">Document Readiness</div>
+            <div class="gauge-wrap"><div class="gauge-fill" id="docRBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-calendar" style="display:none;">
+        <div class="card"><div class="card-title">📅 Deadline Calendar</div><div id="deadlineList"></div></div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="gauge">
+        <div class="gauge-num" id="rpReadiness">—</div>
+        <div class="gauge-lbl">Overall Readiness</div>
+        <div class="gauge-wrap"><div class="gauge-fill" id="rpBar" style="width:0%"></div></div>
+      </div>
+      <hr class="divider">
+      <div class="sb-label">Next Steps</div>
+      <div id="nextStepsList"></div>
+      <hr class="divider">
+      <div class="sb-label">Saved Opportunities</div>
+      <div id="savedOppsList"></div>
+    </div>
+  </div>
+
+  <!-- ADVISOR PORTAL -->
+  <div id="advisorPortal" style="display:none;" class="portal">
+    <div class="crm-wrap">
+      <div class="crm-sidebar">
+        <div class="crm-search">
+          <input class="fi" id="crmSearch" placeholder="🔍 Search clients..." oninput="renderCRM()" style="margin:0;">
+        </div>
+        <div class="crm-filters">
+          <button class="fchip on" data-cf="all" onclick="setCF('all',this)">All</button>
+          <button class="fchip" data-cf="urgent" onclick="setCF('urgent',this)">🔴 Urgent</button>
+          <button class="fchip" data-cf="active" onclick="setCF('active',this)">Active</button>
+          <button class="fchip" data-cf="scholarship" onclick="setCF('scholarship',this)">🏆 Scholar</button>
+          <button class="fchip" data-cf="feepay" onclick="setCF('feepay',this)">💳 Fee-Pay</button>
+          <button class="fchip" data-cf="archive" onclick="setCF('archive',this)">📦 Archive</button>
+          <button class="fchip" data-cf="alumni" onclick="setCF('alumni',this)">🎓 Alumni</button>
+        </div>
+        <div class="crm-count" id="crmCount">0 clients</div>
+        <div id="crmList" style="flex:1;overflow-y:auto;"></div>
+        <div style="padding:10px;border-top:1px solid var(--border);">
+          <button class="btn btn-outline btn-sm btn-block" onclick="openModal('addClientModal')">+ Add Client</button>
+        </div>
+      </div>
+      <div class="crm-main" id="crmMain">
+        <div id="crmOverviewPanel">
+          <div class="sb-label">Advisor Dashboard</div>
+          <div class="stats-bar" id="advStats"></div>
+          <div class="card"><div class="card-title">📊 Full Pipeline — Active & Archived</div><div class="kanban" id="advKanban" style="overflow-x:auto;"></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card"><div class="card-title">⚠️ Urgent Deadlines (30 days)</div><div id="urgentList"></div></div>
+            <div class="card"><div class="card-title">🎓 Recent Alumni</div><div id="recentAlumni"></div></div>
+          </div>
+        </div>
+        <div id="crmClientPanel" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+<div class="modal" id="advisorLoginModal">
+  <div class="modal-box">
+    <div class="modal-title">🔐 Advisor Access</div>
+    <p style="font-size:0.83rem;color:var(--ink-mid);margin-bottom:16px;">Enter your advisor credentials to access the client management portal.</p>
+    <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="advisorPwd" placeholder="••••••••"></div>
+    <div id="loginErr" style="color:var(--rose);font-size:0.78rem;margin-bottom:8px;display:none;">Incorrect password.</div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-primary" onclick="verifyAdvisor()">Access Portal</button>
+      <button class="btn btn-outline" onclick="closeModal('advisorLoginModal')">Cancel</button>
+    </div>
+    <p style="font-size:0.7rem;color:var(--ink-light);margin-top:14px;">Demo: <strong>FutureGate2025</strong></p>
+  </div>
+</div>
+
+<div class="modal" id="addClientModal">
+  <div class="modal-box">
+    <div class="modal-title">Add New Client</div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" id="nc_name" placeholder="Jane Doe"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="nc_email" placeholder="jane@email.com"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Origin</label>
+        <select class="fs" id="nc_origin">
+          <option value="ghana">Ghana</option><option value="kenya">Kenya</option>
+          <option value="nigeria">Nigeria</option><option value="ethiopia">Ethiopia</option>
+          <option value="rwanda">Rwanda</option><option value="india">India</option><option value="other">Other</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Degree</label>
+        <select class="fs" id="nc_degree"><option value="bachelor">Bachelor's</option><option value="master" selected>Master's</option><option value="phd">PhD</option></select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">IELTS</label>
+        <select class="fs" id="nc_ielts"><option value="0">None</option><option value="6.0">6.0</option><option value="6.5">6.5</option><option value="7.0">7.0</option><option value="7.5">7.5+</option></select>
+      </div>
+      <div class="fg"><label class="fl">Exp (yrs)</label><input class="fi" id="nc_exp" type="number" value="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Pathway</label>
+        <select class="fs" id="nc_pathway">
+          <option value="scholarship">Scholarship Only</option>
+          <option value="feepay">Fee-Paying</option>
+          <option value="both">Both</option>
+          <option value="partial">Partial Bursary</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Priority</label>
+        <select class="fs" id="nc_priority"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="idle">Low</option></select>
+      </div>
+    </div>
+    <div class="fg"><label class="fl">Fields of Study (comma-separated)</label><input class="fi" id="nc_fields" placeholder="Public Health, Epidemiology"></div>
+    <div class="fg"><label class="fl">Annual Fee Budget (USD)</label>
+      <select class="fs" id="nc_budget"><option value="0">Scholarship only</option><option value="5000">$5,000</option><option value="10000">$10,000</option><option value="20000">$20,000</option><option value="35000">$35,000</option><option value="999999">Unlimited</option></select>
+    </div>
+    <div class="fg"><label class="fl">Referral Source</label>
+      <select class="fs" id="nc_referral">
+        <option value="organic">Organic / Website</option>
+        <option value="alumni">Alumni Referral</option>
+        <option value="social">Social Media</option>
+        <option value="partner">Partner Organisation</option>
+        <option value="walk-in">Walk-in</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" onclick="saveNewClient()">Add Client</button>
+      <button class="btn btn-outline" onclick="closeModal('addClientModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="archiveModal">
+  <div class="modal-box">
+    <div class="modal-title">📦 Archive Client</div>
+    <p style="font-size:0.83rem;color:var(--ink-mid);margin-bottom:16px;">Record the final outcome for this client before archiving.</p>
+    <div class="fg"><label class="fl">Outcome</label>
+      <select class="fs" id="archiveOutcome">
+        <option value="scholarship_won">🏆 Scholarship Won</option>
+        <option value="enrolled_feepay">💳 Enrolled — Fee Paying</option>
+        <option value="enrolled_partial">⚖️ Enrolled — Partial Bursary</option>
+        <option value="deferred">⏸️ Deferred to Next Cycle</option>
+        <option value="unsuccessful">❌ Unsuccessful — Will Reapply</option>
+        <option value="withdrew">🚪 Withdrew / Changed Plans</option>
+        <option value="graduated">🎓 Graduated (Programme Complete)</option>
+        <option value="fees_paid">✅ Fees Paid in Full</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Institution / Programme Won</label><input class="fi" id="archiveInstitution" placeholder="e.g. University of Edinburgh"></div>
+    <div class="fg"><label class="fl">Scholarship / Programme Name</label><input class="fi" id="archiveScholarship" placeholder="e.g. Chevening Scholarship"></div>
+    <div class="fg"><label class="fl">Award Value (USD, if known)</label><input class="fi" id="archiveValue" type="number" placeholder="e.g. 35000"></div>
+    <div class="fg"><label class="fl">Start Date</label><input class="fi" id="archiveStart" type="month"></div>
+    <div class="fg"><label class="fl">Notes / Testimonial</label><textarea class="fta" id="archiveNotes" placeholder="Any notes, client testimonial, or referral consent..."></textarea></div>
+    <div class="fg" style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="archiveReferral" style="width:16px;height:16px;">
+      <label for="archiveReferral" style="font-size:0.82rem;">Client consents to be listed as alumni & refer others</label>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button class="btn btn-green" onclick="confirmArchive()">Archive Client</button>
+      <button class="btn btn-outline" onclick="closeModal('archiveModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="essayModal">
+  <div class="modal-box" style="max-width:680px;">
+    <div class="modal-title" id="essayModalTitle">Personal Statement</div>
+    <textarea class="fta" id="essayTA" rows="12" style="min-height:280px;"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn btn-primary" onclick="saveEssay()">Save</button>
+      <button class="btn btn-outline" onclick="closeModal('essayModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// OPPORTUNITY DATABASE — 100+ REAL OPPORTUNITIES
+// ═══════════════════════════════════════════════════════════════
+const OPP = [
+  // ── FULLY FUNDED SCHOLARSHIPS ──────────────────────────────
+  {id:1,name:"DAAD EPOS Scholarship",provider:"DAAD Germany",country:"Germany",region:"Europe",deadline:"2026-10-01",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["public health","engineering","computer science","agriculture","economics","urban planning"],winRate:12,coverage:"Full tuition + €934/month stipend + travel allowance",url:"https://www.daad.de"},
+  {id:2,name:"Chevening Scholarship",provider:"UK Foreign, Commonwealth & Development Office",country:"United Kingdom",region:"Europe",deadline:"2026-11-04",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:5,coverage:"Full tuition + £1,236/month living + return flights",url:"https://www.chevening.org"},
+  {id:3,name:"Fulbright Foreign Student Program",provider:"US Department of State",country:"USA",region:"Americas",deadline:"2026-10-01",degree:"master",ielts:7.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:7,coverage:"Full tuition + J-1 visa + stipend + health insurance",url:"https://foreign.fulbrightonline.org"},
+  {id:4,name:"Erasmus Mundus Joint Masters",provider:"European Commission",country:"Europe",region:"Europe",deadline:"2026-01-15",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["data science","sustainability","water management","public health","journalism"],winRate:10,coverage:"€1,000/month + full tuition waiver across 2–3 countries",url:"https://erasmus-plus.ec.europa.eu"},
+  {id:5,name:"Mastercard Foundation Scholars Program",provider:"Mastercard Foundation",country:"Various",region:"Global",deadline:"2026-02-28",degree:"bachelor",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","rwanda","ethiopia","uganda","tanzania","zambia"],fields:["agriculture","education","health","business","stem","arts"],winRate:9,coverage:"Full cost of attendance — tuition, housing, meals, travel",url:"https://mastercardfdn.org/scholars"},
+  {id:6,name:"Gates Cambridge Scholarship",provider:"Gates Cambridge Trust",country:"United Kingdom",region:"Europe",deadline:"2026-10-14",degree:"phd",ielts:7.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:3,coverage:"Full Cambridge fees + £21,024/year maintenance + extras",url:"https://www.gatescambridge.org"},
+  {id:7,name:"Commonwealth Scholarship & Fellowship",provider:"Commonwealth Scholarship Commission",country:"United Kingdom",region:"Europe",deadline:"2026-12-18",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"commonwealth",fields:["science","technology","health","education","governance"],winRate:8,coverage:"Full tuition + £1,347/month + return flights + arrival allowance",url:"https://cscuk.fcdo.gov.uk"},
+  {id:8,name:"Swedish Institute Scholarship",provider:"Swedish Institute",country:"Sweden",region:"Europe",deadline:"2026-02-10",degree:"master",ielts:6.5,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","uganda","other"],fields:["climate","sustainability","innovation","governance","democratic development"],winRate:7,coverage:"Full tuition + SEK 11,000/month + travel grant",url:"https://si.se/en/apply/scholarships"},
+  {id:9,name:"Korea Government Scholarship (KGSP)",provider:"NIIED, South Korea",country:"South Korea",region:"Asia",deadline:"2026-03-20",degree:"master",ielts:5.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:15,coverage:"Full tuition + KRW 900,000/month + Korean language training",url:"https://www.studyinkorea.go.kr"},
+  {id:10,name:"Japanese Government (MEXT) Scholarship",provider:"Japanese Ministry of Education",country:"Japan",region:"Asia",deadline:"2026-05-30",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:18,coverage:"Full tuition + ¥117,000/month + round-trip airfare",url:"https://www.mext.go.jp"},
+  {id:11,name:"Australian Awards Scholarship",provider:"Australian DFAT",country:"Australia",region:"Oceania",deadline:"2026-04-30",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","pakistan","bangladesh"],fields:["agriculture","health","education","governance","economics"],winRate:11,coverage:"Full tuition + living allowance + return airfare + extras",url:"https://www.australiaawards.gov.au"},
+  {id:12,name:"New Zealand Aid Programme Scholarship",provider:"New Zealand MFAT",country:"New Zealand",region:"Oceania",deadline:"2026-03-01",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["agriculture","health","education","environment","disaster risk"],winRate:13,coverage:"Full tuition + NZD 15,000/year living + travel",url:"https://www.mfat.govt.nz/scholarships"},
+  {id:13,name:"China Government Scholarship (CSC)",provider:"Chinese Ministry of Education",country:"China",region:"Asia",deadline:"2026-04-30",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:20,coverage:"Full tuition + CNY 3,000/month + accommodation + medical",url:"https://www.campuschina.org"},
+  {id:14,name:"Turkish Government Scholarship (Türkiye Bursları)",provider:"Presidency for Turks Abroad",country:"Turkey",region:"Europe",deadline:"2026-02-28",degree:"master",ielts:5.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:16,coverage:"Full tuition + TRY monthly stipend + accommodation + language training",url:"https://www.turkiyeburslari.gov.tr"},
+  {id:15,name:"Hungarian Stipendium Hungaricum",provider:"Hungarian Government",country:"Hungary",region:"Europe",deadline:"2026-01-15",degree:"master",ielts:5.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["any"],winRate:18,coverage:"Full tuition + HUF 43,700/month + accommodation",url:"https://stipendiumhungaricum.hu"},
+  {id:16,name:"Aga Khan Foundation International Scholarship",provider:"Aga Khan Foundation",country:"Various",region:"Global",deadline:"2026-03-31",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["kenya","ethiopia","india","bangladesh","pakistan","other"],fields:["development","health","education","environment","economics"],winRate:8,coverage:"50% grant + 50% loan (converted to grant on return)",url:"https://www.akdn.org/our-agencies/aga-khan-foundation/international-scholarship-programme"},
+  {id:17,name:"Open Society Foundations Scholarships",provider:"Open Society Foundations",country:"Various",region:"Global",deadline:"2026-01-10",degree:"master",ielts:7.0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["human rights","justice","governance","public health","economics"],winRate:6,coverage:"Full funding — tuition, living, travel",url:"https://www.opensocietyfoundations.org/grants"},
+  {id:18,name:"Ford Foundation International Fellowships",provider:"Ford Foundation / IFP",country:"Various",region:"Global",deadline:"2025-12-15",degree:"master",ielts:6.5,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["social justice","education","public health","community development"],winRate:7,coverage:"Full programme costs — highly competitive",url:"https://www.fordfoundation.org"},
+  {id:19,name:"AfDB Scholarship Programme",provider:"African Development Bank",country:"Various",region:"Global",deadline:"2026-04-30",degree:"master",ielts:6.5,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","uganda","tanzania","zambia","other"],fields:["economics","engineering","finance","governance","agriculture"],winRate:9,coverage:"Full tuition + living + travel + stipend",url:"https://www.afdb.org/en/topics-and-sectors/topics/african-development-bank-scholarship-programme"},
+  {id:20,name:"OFID Scholarship Award",provider:"OPEC Fund for International Development",country:"Various",region:"Global",deadline:"2026-05-31",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","other"],fields:["energy","environment","health","agriculture","development"],winRate:10,coverage:"Up to $50,000 for master's studies",url:"https://ofid.org"},
+  {id:21,name:"Islamic Development Bank (IsDB) Scholarship",provider:"IsDB",country:"Various",region:"Global",deadline:"2026-02-28",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","bangladesh","pakistan"],fields:["any"],winRate:14,coverage:"Full tuition + living allowance + travel",url:"https://www.isdb.org/scholarships"},
+  {id:22,name:"Taiwan ICDF International Scholarship",provider:"International Cooperation and Development Fund",country:"Taiwan",region:"Asia",deadline:"2026-03-31",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["agriculture","public health","education","environmental science","business"],winRate:15,coverage:"Full tuition + NT$12,000/month + accommodation",url:"https://www.icdf.org.tw"},
+  {id:23,name:"Russian Government Scholarship",provider:"Rossotrudnichestvo",country:"Russia",region:"Europe",deadline:"2026-03-01",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:20,coverage:"Full tuition + RUB 1,500–4,500/month stipend",url:"https://rs.gov.ru/en"},
+  {id:24,name:"Inlaks Shivdasani Foundation Scholarship",provider:"Inlaks Foundation",country:"Various",region:"Global",deadline:"2026-04-15",degree:"master",ielts:7.0,exp:0,pathway:"scholarship",fee:0,origin:["india"],fields:["arts","culture","design","humanities","sciences","business"],winRate:5,coverage:"Up to $100,000 towards master's at top universities",url:"https://www.inlaksfoundation.org"},
+  {id:25,name:"KAIST Global Graduate Fellowship",provider:"KAIST South Korea",country:"South Korea",region:"Asia",deadline:"2026-02-28",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["engineering","computer science","life sciences","business","data science"],winRate:17,coverage:"Full tuition + KRW 350,000/month",url:"https://www.kaist.ac.kr"},
+  {id:26,name:"WFP / FAO Young Professionals Programme",provider:"UN World Food Programme",country:"Italy / Global",region:"Global",deadline:"2026-03-15",degree:"master",ielts:7.0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["agriculture","food security","nutrition","economics","logistics"],winRate:6,coverage:"Full UN salary + benefits while studying/working",url:"https://www.wfp.org/careers"},
+  {id:27,name:"WHO AFRO Research Fellowship",provider:"World Health Organisation",country:"Various",region:"Global",deadline:"2026-06-30",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["public health","epidemiology","health policy","nutrition"],winRate:8,coverage:"Research funding + living allowance",url:"https://www.afro.who.int"},
+  {id:28,name:"Rotary Foundation Global Grant Scholarship",provider:"Rotary International",country:"Various",region:"Global",deadline:"2026-07-15",degree:"master",ielts:6.0,exp:1,pathway:"scholarship",fee:0,origin:"all",fields:["peace","environment","health","education","water","economic development"],winRate:22,coverage:"$30,000–$50,000 for vocation-aligned study",url:"https://www.rotary.org/en/our-programs/grants"},
+  {id:29,name:"Heinrich Böll Foundation Scholarship",provider:"Heinrich Böll Stiftung",country:"Germany",region:"Europe",deadline:"2026-03-01",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["ecology","democracy","human rights","gender","social sciences"],winRate:10,coverage:"€861/month + €300 flat-rate + health insurance",url:"https://www.boell.de/en/foundation/scholarships"},
+  {id:30,name:"Friedrich Ebert Stiftung Scholarship",provider:"FES Germany",country:"Germany",region:"Europe",deadline:"2026-09-30",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["social sciences","economics","law","political science"],winRate:11,coverage:"€934/month + €300 allowance for international students",url:"https://www.fes.de/en/scholarships"},
+  {id:31,name:"Konrad-Adenauer-Stiftung Scholarship",provider:"KAS Germany",country:"Germany",region:"Europe",deadline:"2026-01-15",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["political science","law","economics","journalism","social sciences"],winRate:10,coverage:"€1,200/month + research allowances",url:"https://www.kas.de/en/web/begabtenfoerderung-und-kultur"},
+  {id:32,name:"POSTECH International Graduate Scholarship",provider:"POSTECH South Korea",country:"South Korea",region:"Asia",deadline:"2026-02-15",degree:"phd",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["science","engineering","information technology","materials science"],winRate:16,coverage:"Full tuition + KRW 800,000/month",url:"https://www.postech.ac.kr"},
+  {id:33,name:"Endeavour Leadership Programme",provider:"Australian Government",country:"Australia",region:"Oceania",deadline:"2026-04-30",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:12,coverage:"AUD 272,500 maximum award value",url:"https://www.education.gov.au"},
+  {id:34,name:"Eiffel Excellence Scholarship (France)",provider:"French Ministry for Europe",country:"France",region:"Europe",deadline:"2026-01-08",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["law","economics","political science","engineering","science"],winRate:8,coverage:"€1,181/month + travel + cultural activities",url:"https://www.campusfrance.org/en/eiffel-scholarship-program"},
+  {id:35,name:"Netherlands Fellowship Programme (NFP)",provider:"Netherlands Government",country:"Netherlands",region:"Europe",deadline:"2026-03-15",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["any"],winRate:13,coverage:"Full tuition + €900/month + travel + insurance",url:"https://www.nuffic.nl/en/subjects/fellowships"},
+  {id:36,name:"Orange Knowledge Programme",provider:"Netherlands / Nuffic",country:"Netherlands",region:"Europe",deadline:"2026-03-01",degree:"master",ielts:6.0,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["water","food security","sexual health","governance","security"],winRate:14,coverage:"Full tuition + living + travel",url:"https://www.nuffic.nl/en/subjects/orange-knowledge-programme"},
+  {id:37,name:"Vanier Canada Graduate Scholarship",provider:"Government of Canada",country:"Canada",region:"Americas",deadline:"2025-11-01",degree:"phd",ielts:7.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["health","natural sciences","social sciences","engineering","humanities"],winRate:4,coverage:"CAD 50,000/year for 3 years",url:"https://vanier.gc.ca"},
+  {id:38,name:"Canada-ASEAN Scholarships",provider:"Global Affairs Canada",country:"Canada",region:"Americas",deadline:"2026-04-01",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:["india","bangladesh","pakistan","srilanka","nepal","other"],fields:["any"],winRate:15,coverage:"CAD 10,200 + tuition + health insurance",url:"https://www.educanada.ca"},
+  {id:39,name:"Schwarzman Scholars Program",provider:"Schwarzman Foundation",country:"China",region:"Asia",deadline:"2025-09-18",degree:"master",ielts:0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["public policy","economics","international relations","science"],winRate:3,coverage:"Full tuition + accommodation + stipend + travel",url:"https://www.schwarzmanscholars.org"},
+  {id:40,name:"Yenching Academy Scholarship",provider:"Peking University",country:"China",region:"Asia",deadline:"2025-12-01",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["china studies","humanities","social sciences","law"],winRate:4,coverage:"Full scholarship — tuition, accommodation, stipend",url:"https://yenchingacademy.pku.edu.cn"},
+  {id:41,name:"Leiden University Excellence Scholarship (LExS)",provider:"Leiden University",country:"Netherlands",region:"Europe",deadline:"2026-02-01",degree:"master",ielts:7.0,exp:0,pathway:"partial",fee:10000,origin:"all",fields:["humanities","social sciences","law","sciences"],winRate:20,coverage:"€10,000, €15,000 or full tuition waiver",url:"https://www.universiteitleiden.nl"},
+  {id:42,name:"Utrecht Excellence Scholarship",provider:"Utrecht University",country:"Netherlands",region:"Europe",deadline:"2026-02-01",degree:"master",ielts:7.0,exp:0,pathway:"partial",fee:6000,origin:"all",fields:["sciences","social sciences","humanities","law","economics"],winRate:20,coverage:"€10,000–€15,000 per year",url:"https://www.uu.nl"},
+  {id:43,name:"Edinburgh Global Online Learning Scholarship",provider:"University of Edinburgh",country:"United Kingdom",region:"Europe",deadline:"2026-07-01",degree:"master",ielts:6.5,exp:0,pathway:"partial",fee:4000,origin:"all",fields:["any"],winRate:25,coverage:"50% tuition fee waiver (~£6,000 saving)",url:"https://www.ed.ac.uk"},
+  {id:44,name:"Orange Tulip Scholarship — Netherlands",provider:"Nuffic / Dutch Universities",country:"Netherlands",region:"Europe",deadline:"2026-02-28",degree:"master",ielts:6.5,exp:0,pathway:"partial",fee:8000,origin:["india","ghana","nigeria","kenya"],fields:["any"],winRate:20,coverage:"€2,500–€10,000 per year",url:"https://www.studyinholland.nl/scholarships/orange-tulip-scholarship"},
+  {id:45,name:"Nottingham Developing Solutions Scholarship",provider:"University of Nottingham",country:"United Kingdom",region:"Europe",deadline:"2026-02-28",degree:"master",ielts:6.5,exp:0,pathway:"partial",fee:0,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["any"],winRate:18,coverage:"Full or 50% tuition fee scholarship",url:"https://www.nottingham.ac.uk/scholarships"},
+  {id:46,name:"Manchester Global Development Scholarship",provider:"University of Manchester",country:"United Kingdom",region:"Europe",deadline:"2026-04-01",degree:"master",ielts:6.5,exp:0,pathway:"partial",fee:5000,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["development","public health","education","economics"],winRate:18,coverage:"£10,000 fee discount",url:"https://www.manchester.ac.uk/study/masters/scholarships"},
+  {id:47,name:"Wellcome Trust Fellowships",provider:"Wellcome Trust UK",country:"United Kingdom",region:"Europe",deadline:"2026-01-15",degree:"phd",ielts:7.0,exp:2,pathway:"partial",fee:0,origin:"all",fields:["public health","biomedical","epidemiology","global health","humanities of health"],winRate:10,coverage:"Full research costs + salary (varies by scheme)",url:"https://wellcome.org/grant-funding"},
+  // FEE-PAYING HIGH QUALITY
+  {id:48,name:"MSc Global Health — LSHTM",provider:"London School of Hygiene & Tropical Medicine",country:"United Kingdom",region:"Europe",deadline:"2026-08-01",degree:"master",ielts:7.0,exp:0,pathway:"feepay",fee:28000,origin:"all",fields:["public health","global health","epidemiology","health policy","nutrition"],winRate:70,coverage:"Fee-paying — £22,665/yr international. Partial funding available.",url:"https://www.lshtm.ac.uk"},
+  {id:49,name:"MPA Development Practice — Columbia SIPA",provider:"Columbia University SIPA",country:"USA",region:"Americas",deadline:"2027-01-15",degree:"master",ielts:7.0,exp:2,pathway:"feepay",fee:72000,origin:"all",fields:["public policy","development","economics","international affairs"],winRate:55,coverage:"Fee-paying — limited Columbia scholarships available separately",url:"https://sipa.columbia.edu"},
+  {id:50,name:"MSc Data Science — University of Amsterdam",provider:"University of Amsterdam",country:"Netherlands",region:"Europe",deadline:"2026-05-01",degree:"master",ielts:6.5,exp:0,pathway:"feepay",fee:16000,origin:"all",fields:["data science","computer science","statistics","artificial intelligence"],winRate:65,coverage:"Non-EEA ~€16,000/yr. Orange Tulip partial scholarship available.",url:"https://www.uva.nl"},
+  {id:51,name:"MBA — Strathmore University Business School",provider:"Strathmore University",country:"Kenya",region:"Africa",deadline:"2026-07-30",degree:"master",ielts:6.0,exp:2,pathway:"feepay",fee:8000,origin:"all",fields:["business","management","finance","entrepreneurship","leadership"],winRate:80,coverage:"Fee-paying — affordable African regional option ~$8,000/yr",url:"https://sbs.strathmore.edu"},
+  {id:52,name:"MSc Agricultural Economics — Wageningen",provider:"Wageningen University & Research",country:"Netherlands",region:"Europe",deadline:"2026-05-01",degree:"master",ielts:6.5,exp:0,pathway:"feepay",fee:14000,origin:"all",fields:["agriculture","economics","food security","rural development","environmental economics"],winRate:72,coverage:"~€14,000/yr non-EEA. Orange Tulip Scholarship partially covers this.",url:"https://www.wur.nl"},
+  {id:53,name:"MSc Public Policy — Blavatnik School, Oxford",provider:"University of Oxford",country:"United Kingdom",region:"Europe",deadline:"2026-01-09",degree:"master",ielts:7.5,exp:3,pathway:"feepay",fee:44000,origin:"all",fields:["public policy","governance","economics","political science"],winRate:35,coverage:"Fee-paying — competitive partial scholarships available",url:"https://www.bsg.ox.ac.uk"},
+  {id:54,name:"MPA — London School of Economics",provider:"LSE",country:"United Kingdom",region:"Europe",deadline:"2026-04-30",degree:"master",ielts:7.0,exp:2,pathway:"feepay",fee:36000,origin:"all",fields:["public policy","economics","political science","international development"],winRate:50,coverage:"Fee-paying — LSE Graduate Support Scheme available",url:"https://www.lse.ac.uk"},
+  {id:55,name:"MSc Computer Science — University of Toronto",provider:"University of Toronto",country:"Canada",region:"Americas",deadline:"2026-12-15",degree:"master",ielts:7.0,exp:0,pathway:"feepay",fee:24000,origin:"all",fields:["computer science","machine learning","data science","software engineering"],winRate:55,coverage:"CAD 30,000/yr — departmental awards available",url:"https://web.cs.toronto.edu"},
+  {id:56,name:"MBA — Lagos Business School (Pan-Atlantic)",provider:"Pan-Atlantic University",country:"Nigeria",region:"Africa",deadline:"2026-05-31",degree:"master",ielts:6.0,exp:3,pathway:"feepay",fee:12000,origin:"all",fields:["business","management","finance","marketing","strategy"],winRate:75,coverage:"Fee-paying — regional West African hub programme",url:"https://www.lbs.edu.ng"},
+  {id:57,name:"MSc Environmental Science — Makerere University",provider:"Makerere University",country:"Uganda",region:"Africa",deadline:"2026-07-01",degree:"master",ielts:5.5,exp:0,pathway:"feepay",fee:3500,origin:"all",fields:["environment","ecology","climate","natural resources","agriculture"],winRate:85,coverage:"Fee-paying — affordable East African option ~$3,500/yr",url:"https://www.mak.ac.ug"},
+  {id:58,name:"MBA — University of Cape Town GSB",provider:"UCT Graduate School of Business",country:"South Africa",region:"Africa",deadline:"2026-09-30",degree:"master",ielts:6.5,exp:3,pathway:"feepay",fee:15000,origin:"all",fields:["business","management","entrepreneurship","finance"],winRate:65,coverage:"Fee-paying — African Leadership Initiative scholarships available",url:"https://www.gsb.uct.ac.za"},
+  {id:59,name:"MSc Sustainable Development — Sciences Po Paris",provider:"Sciences Po",country:"France",region:"Europe",deadline:"2026-03-15",degree:"master",ielts:7.0,exp:0,pathway:"feepay",fee:14000,origin:"all",fields:["sustainable development","environment","economics","international relations"],winRate:55,coverage:"Fee-paying ~€14,000/yr — Eiffel and Sciences Po bursaries available",url:"https://www.sciencespo.fr"},
+  {id:60,name:"MA International Affairs — Hertie School Berlin",provider:"Hertie School",country:"Germany",region:"Europe",deadline:"2026-04-30",degree:"master",ielts:7.0,exp:2,pathway:"feepay",fee:16000,origin:"all",fields:["public policy","governance","international affairs","data analytics"],winRate:60,coverage:"Fee-paying — significant merit scholarships available",url:"https://www.hertie-school.org"},
+  // STUDENT LOANS & FINANCE
+  {id:61,name:"Prodigy Finance International Student Loan",provider:"Prodigy Finance",country:"Global",region:"Global",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:"all",fields:["any"],winRate:60,coverage:"Up to $220,000 — no cosigner — 400+ partner schools",url:"https://prodigyfinance.com"},
+  {id:62,name:"MPower Financing",provider:"MPower",country:"USA / Canada",region:"Americas",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:"all",fields:["any"],winRate:55,coverage:"Up to $100,000 — no cosigner — STEM, business, law focus",url:"https://mpowerfinancing.com"},
+  {id:63,name:"Future Finance Student Loan (UK)",provider:"Future Finance",country:"United Kingdom",region:"Europe",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:"all",fields:["any"],winRate:50,coverage:"Up to £40,000 for UK-based study",url:"https://futurefinance.com"},
+  {id:64,name:"Lendwise Education Finance",provider:"Lendwise",country:"United Kingdom",region:"Europe",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:"all",fields:["mba","law","finance","business","medicine"],winRate:55,coverage:"Up to £75,000 for postgraduate study",url:"https://www.lendwise.com"},
+  {id:65,name:"ICICI Bank Education Loan (International)",provider:"ICICI Bank India",country:"Global",region:"Global",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:["india"],fields:["any"],winRate:65,coverage:"Up to INR 2 crore for abroad studies — collateral-based",url:"https://www.icicibank.com/loans/student-loans"},
+  {id:66,name:"Stanbic Bank Education Loan",provider:"Stanbic Bank",country:"Various",region:"Africa",deadline:"Rolling",degree:"master",ielts:0,exp:0,pathway:"loan",fee:0,origin:["ghana","kenya","nigeria","uganda","tanzania","zambia"],fields:["any"],winRate:60,coverage:"Regional African bank — contact local branch for terms",url:"https://www.stanbicbank.com"},
+  // PARTIAL / BURSARY (additional)
+  {id:67,name:"Clarendon Scholarship — Oxford",provider:"University of Oxford",country:"United Kingdom",region:"Europe",deadline:"2026-01-09",degree:"master",ielts:7.5,exp:0,pathway:"partial",fee:10000,origin:"all",fields:["humanities","sciences","social sciences","law","medicine"],winRate:8,coverage:"Full fees + £18,000/year maintenance",url:"https://www.ox.ac.uk/clarendon"},
+  {id:68,name:"Cambridge Trust Scholarship",provider:"University of Cambridge",country:"United Kingdom",region:"Europe",deadline:"2026-12-03",degree:"master",ielts:7.5,exp:0,pathway:"partial",fee:0,origin:"all",fields:["any"],winRate:9,coverage:"Covers fees + maintenance (various levels)",url:"https://www.cambridgetrust.org"},
+  {id:69,name:"ETH Zurich Excellence Scholarship",provider:"ETH Zurich",country:"Switzerland",region:"Europe",deadline:"2025-12-15",degree:"master",ielts:7.0,exp:0,pathway:"partial",fee:0,origin:"all",fields:["engineering","science","computer science","mathematics","architecture"],winRate:8,coverage:"CHF 11,150 per semester + tuition waiver",url:"https://ethz.ch/en/studies/financial/scholarships"},
+  {id:70,name:"EPFL Excellence Fellowship",provider:"EPFL Switzerland",country:"Switzerland",region:"Europe",deadline:"2026-01-15",degree:"master",ielts:7.0,exp:0,pathway:"partial",fee:0,origin:"all",fields:["engineering","science","computer science","data science","life sciences"],winRate:7,coverage:"CHF 700/month + tuition waiver",url:"https://www.epfl.ch/education/master/master-financial-support"},
+  {id:71,name:"Wageningen University Fellowship",provider:"Wageningen University",country:"Netherlands",region:"Europe",deadline:"2026-04-01",degree:"master",ielts:6.5,exp:0,pathway:"partial",fee:5000,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["agriculture","food","environment","life sciences"],winRate:20,coverage:"€5,000–€10,000 per year",url:"https://www.wur.nl/en/education/scholarships-and-grants"},
+  {id:72,name:"Sciences Po Scholarships & Social Grants",provider:"Sciences Po Paris",country:"France",region:"Europe",deadline:"2026-04-15",degree:"master",ielts:7.0,exp:0,pathway:"partial",fee:4000,origin:"all",fields:["international affairs","political science","economics","law","sociology"],winRate:20,coverage:"€1,000–full tuition depending on income",url:"https://www.sciencespo.fr/students/en/fees-funding/scholarships-and-financial-aid"},
+  {id:73,name:"Ghent University Doctoral Fellowship",provider:"Ghent University",country:"Belgium",region:"Europe",deadline:"2026-03-31",degree:"phd",ielts:7.0,exp:0,pathway:"partial",fee:0,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["sciences","social sciences","humanities","engineering","medicine"],winRate:15,coverage:"€24,000/year + research budget",url:"https://www.ugent.be/en/research/funding"},
+  // AFRICA-SPECIFIC
+  {id:74,name:"PASET RegionalScholarship (Pan-African)",provider:"World Bank / Government of Korea",country:"Various",region:"Africa",deadline:"2026-05-31",degree:"phd",ielts:6.0,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","uganda","tanzania","zambia"],fields:["stem","agriculture","health","engineering","ict"],winRate:11,coverage:"Full PhD funding at African universities",url:"https://rsif.paset.org"},
+  {id:75,name:"ARISE Africa — Research Initiative",provider:"Wellcome Trust / African Institutions",country:"Various",region:"Africa",deadline:"2026-04-30",degree:"phd",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","uganda","other"],fields:["epidemiology","public health","biomedical","climate health"],winRate:9,coverage:"Full PhD stipend + research costs in Africa",url:"https://wellcome.org/grant-funding/schemes/african-research-initiative"},
+  {id:76,name:"Carnegie African Diaspora Fellowship",provider:"Carnegie Corporation",country:"USA / Africa",region:"Global",deadline:"2026-05-01",degree:"phd",ielts:7.0,exp:5,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["any"],winRate:8,coverage:"Short-term fellowship — research, teaching, curriculum",url:"https://www.iie.org/programs/carnegie-african-diaspora-fellowship-program"},
+  {id:77,name:"CARTA Joint Advanced Seminar Fellowship",provider:"CARTA / Wellcome",country:"Various",region:"Africa",deadline:"2026-06-30",degree:"phd",ielts:0,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","south africa","other"],fields:["population health","reproductive health","epidemiology"],winRate:12,coverage:"Full PhD fellowship at African institutions",url:"https://cartafrica.org"},
+  {id:78,name:"MasterCard Foundation — University of Toronto",provider:"Mastercard Foundation",country:"Canada",region:"Americas",deadline:"2026-02-01",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","rwanda","ethiopia","uganda"],fields:["any"],winRate:10,coverage:"Full cost of attendance at University of Toronto",url:"https://mastercardfdn.org/scholars"},
+  {id:79,name:"Mastercard Foundation — McGill University",provider:"Mastercard Foundation",country:"Canada",region:"Americas",deadline:"2026-02-01",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","rwanda","ethiopia","uganda"],fields:["any"],winRate:10,coverage:"Full cost of attendance at McGill University",url:"https://mastercardfdn.org/scholars"},
+  {id:80,name:"Mastercard Foundation — Arizona State University",provider:"Mastercard Foundation",country:"USA",region:"Americas",deadline:"2026-03-01",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","rwanda","ethiopia"],fields:["stem","education","social sciences"],winRate:10,coverage:"Full cost of attendance at ASU",url:"https://mastercardfdn.org/scholars"},
+  {id:81,name:"Joint Japan/World Bank Graduate Scholarship",provider:"World Bank / Japan",country:"Various",region:"Global",deadline:"2026-04-30",degree:"master",ielts:6.5,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","india","other"],fields:["development","economics","public health","agriculture","environment"],winRate:9,coverage:"Full tuition + monthly stipend + travel",url:"https://www.worldbank.org/en/programs/scholarships"},
+  {id:82,name:"USAID Donald M. Payne International Development Fellowship",provider:"USAID",country:"USA",region:"Americas",deadline:"2026-01-31",degree:"master",ielts:7.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["development","economics","international relations","public health","agriculture"],winRate:6,coverage:"Full tuition + living + internship at USAID",url:"https://www.paynefellows.org"},
+  {id:83,name:"Soros Equality Fellowship",provider:"Open Society Foundations",country:"USA",region:"Americas",deadline:"2026-01-15",degree:"master",ielts:7.0,exp:3,pathway:"scholarship",fee:0,origin:"all",fields:["human rights","racial justice","democracy","public health"],winRate:5,coverage:"$85,000 over 18 months",url:"https://www.opensocietyfoundations.org/grants/soros-equality-fellowship"},
+  {id:84,name:"Google.org Impact Challenge",provider:"Google.org",country:"Global",region:"Global",deadline:"2026-09-01",degree:"master",ielts:0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["technology","innovation","social impact","ict","data science"],winRate:5,coverage:"Up to $2M grant — for social enterprises & researchers",url:"https://impactchallenge.withgoogle.com"},
+  {id:85,name:"Commonwealth Distance Learning Scholarship",provider:"Commonwealth Scholarship Commission",country:"United Kingdom",region:"Europe",deadline:"2026-10-30",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"commonwealth",fields:["any"],winRate:18,coverage:"Online study — full tuition paid by CSC",url:"https://cscuk.fcdo.gov.uk"},
+  {id:86,name:"Slovenia Government Scholarship",provider:"Government of Slovenia",country:"Slovenia",region:"Europe",deadline:"2026-02-28",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:22,coverage:"Full tuition + €400/month living",url:"https://www.gov.si/en"},
+  {id:87,name:"Polish Government Scholarship (Banach Programme)",provider:"Polish National Agency for Academic Exchange",country:"Poland",region:"Europe",deadline:"2026-12-01",degree:"master",ielts:5.5,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["any"],winRate:20,coverage:"Full tuition + PLN 1,650/month + accommodation",url:"https://nawa.gov.pl/en"},
+  {id:88,name:"Czech Government Scholarship",provider:"Czech Ministry of Education",country:"Czech Republic",region:"Europe",deadline:"2026-09-30",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:22,coverage:"Full tuition + CZK 9,000/month stipend",url:"https://www.msmt.cz/eu-and-international-affairs/government-scholarships"},
+  {id:89,name:"Estonian Government Scholarship",provider:"Estonian Education and Youth Board",country:"Estonia",region:"Europe",deadline:"2026-04-15",degree:"master",ielts:6.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["digital technology","governance","cybersecurity","economics"],winRate:18,coverage:"€350/month + tuition waiver",url:"https://www.harno.ee"},
+  {id:90,name:"Rhodes Scholarship",provider:"Rhodes Trust",country:"United Kingdom",region:"Europe",deadline:"2025-10-01",degree:"master",ielts:7.5,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:1,coverage:"Full Oxford fees + £20,000+/year — most prestigious award globally",url:"https://www.rhodeshouse.ox.ac.uk"},
+  {id:91,name:"Mitchell Scholarship (Ireland)",provider:"US-Ireland Alliance",country:"Ireland",region:"Europe",deadline:"2025-10-02",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:["usa"],fields:["any"],winRate:2,coverage:"Full Irish university fees + €12,000/year stipend",url:"https://www.us-irelandalliance.org/mitchellscholarship"},
+  {id:92,name:"Erasmus+ International Credit Mobility",provider:"European Commission",country:"Europe",region:"Europe",deadline:"2026-03-31",degree:"master",ielts:6.0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:25,coverage:"Mobility grant — short-term funded exchange to EU universities",url:"https://erasmus-plus.ec.europa.eu/opportunities/opportunities-for-individuals/students"},
+  {id:93,name:"ADB-Japan Scholarship Program",provider:"Asian Development Bank",country:"Various",region:"Asia",deadline:"2026-04-30",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["india","bangladesh","pakistan","nepal","srilanka","ghana","kenya","other"],fields:["economics","management","science","technology","agriculture"],winRate:10,coverage:"Full tuition + $10/day living + travel + health insurance",url:"https://www.adb.org/site/careers/japan-scholarship-program"},
+  {id:94,name:"IDB (Inter-American Development Bank) Scholarship",provider:"IDB",country:"Americas",region:"Americas",deadline:"2026-03-31",degree:"master",ielts:7.0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["economics","development","public administration","environment","gender"],winRate:7,coverage:"Full funding at partner universities in LAC region",url:"https://www.iadb.org/en/scholarships"},
+  {id:95,name:"Monbukagakusho MEXT (Research Track)",provider:"Japanese Government",country:"Japan",region:"Asia",deadline:"2026-06-30",degree:"phd",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:"all",fields:["any"],winRate:17,coverage:"Full tuition + ¥145,000/month + airfare",url:"https://www.mext.go.jp/a_menu/koutou/ryugaku/boshu/1330944.htm"},
+  {id:96,name:"KAKENHI Research Grant (Japan)",provider:"Japan Society for the Promotion of Science",country:"Japan",region:"Asia",deadline:"2026-09-01",degree:"phd",ielts:0,exp:2,pathway:"scholarship",fee:0,origin:"all",fields:["science","engineering","humanities","social sciences"],winRate:25,coverage:"¥500,000–¥5,000,000 research grant",url:"https://www.jsps.go.jp/english/e-grants"},
+  {id:97,name:"NUFFIC Netherlands Fellowship (Short Course)",provider:"Netherlands Government",country:"Netherlands",region:"Europe",deadline:"2026-06-01",degree:"master",ielts:6.0,exp:3,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["water","governance","food","sexual health","security"],winRate:18,coverage:"Full tuition + living + travel for short courses",url:"https://www.nuffic.nl"},
+  {id:98,name:"USAID Hubert Humphrey Fellowship",provider:"USAID / IIE",country:"USA",region:"Americas",deadline:"2026-05-01",degree:"master",ielts:6.5,exp:5,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","india","other"],fields:["public health","agriculture","economics","public policy","education","technology"],winRate:8,coverage:"Full academic year in USA — non-degree professional programme",url:"https://www.humphreyfellowship.org"},
+  {id:99,name:"Kenyan Government Bursary (Higher Education)",provider:"HELB Kenya",country:"Kenya",region:"Africa",deadline:"2026-04-30",degree:"bachelor",ielts:0,exp:0,pathway:"partial",fee:0,origin:["kenya"],fields:["any"],winRate:40,coverage:"KES 8,000–60,000 per year — needs-based",url:"https://www.helb.co.ke"},
+  {id:100,name:"Ghana Scholarship Secretariat Award",provider:"Government of Ghana",country:"Various",region:"Global",deadline:"2026-06-30",degree:"master",ielts:6.5,exp:2,pathway:"scholarship",fee:0,origin:["ghana"],fields:["any"],winRate:20,coverage:"Full or partial bilateral scholarship funding",url:"https://scholarships.gov.gh"},
+  {id:101,name:"Agence Française de Développement (AFD) Fellowship",provider:"AFD France",country:"France",region:"Europe",deadline:"2026-03-15",degree:"master",ielts:0,exp:2,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","other"],fields:["development","environment","economics","urban planning","agriculture"],winRate:12,coverage:"Full tuition at French institutions + living allowance",url:"https://www.afd.fr/en"},
+  {id:102,name:"ANAFE African Network for Agriculture",provider:"ANAFE",country:"Various",region:"Africa",deadline:"2026-05-31",degree:"master",ielts:0,exp:0,pathway:"scholarship",fee:0,origin:["ghana","kenya","nigeria","ethiopia","rwanda","uganda","tanzania"],fields:["agriculture","food science","agribusiness","veterinary"],winRate:16,coverage:"Partial to full funding at African agricultural universities",url:"https://www.anafe.org"},
+];
+
+const STAGES=['Prospect','Documents','Applied','Interview','Outcome'];
+const ARCHIVE_STAGES=['Archived','Alumni'];
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let S={
+  students:[],
+  currentEmail:null,
+  countries:[],
+  pathwayFilter:'all',
+  crmFilter:'all',
+  advisorAuth:false,
+  currentAdvisorEmail:null,
+  essayTarget:null,
+  archiveTarget:null,
+};
+
+function persist(){try{localStorage.setItem('nxs_v4',JSON.stringify(S));}catch(e){}}
+function hydrate(){
+  try{const r=localStorage.getItem('nxs_v4');if(r){const d=JSON.parse(r);Object.assign(S,d);}}catch(e){}
+  if(!S.students||S.students.length===0){S.students=seedClients();S.currentEmail=S.students[0].email;S.countries=['Europe','United Kingdom','Germany'];}
+  S.students.forEach(ensure);
+}
+function ensure(s){
+  s.applications=s.applications||[];s.documents=s.documents||[];
+  s.notes=s.notes||[];s.motivationLetters=s.motivationLetters||{};
+  s.checklist=s.checklist||{};s.pathway=s.pathway||'scholarship';
+  s.priority=s.priority||'normal';s.stage=s.stage||'Prospect';
+  s.budget=s.budget||0;s.tags=s.tags||[];s.savedOpps=s.savedOpps||[];
+  s.archiveData=s.archiveData||null;s.referral=s.referral||'organic';
+}
+function seedClients(){
+  const d=[
+    {name:"Sarah Mensah",email:"sarah@example.com",origin:"ghana",degree:"master",experience:2,ielts:6.5,budget:0,courses:["Public Health","Epidemiology"],pathway:"scholarship",priority:"urgent",stage:"Applied"},
+    {name:"John Kamau",email:"john@example.com",origin:"kenya",degree:"bachelor",experience:1,ielts:6.0,budget:0,courses:["Computer Science","Data Science"],pathway:"scholarship",priority:"normal",stage:"Documents"},
+    {name:"Amina Osei",email:"amina@example.com",origin:"nigeria",degree:"master",experience:3,ielts:7.0,budget:20000,courses:["Economics","Development"],pathway:"both",priority:"normal",stage:"Interview"},
+    {name:"David Mwangi",email:"david@example.com",origin:"kenya",degree:"phd",experience:4,ielts:7.5,budget:0,courses:["Epidemiology","Health Systems"],pathway:"scholarship",priority:"urgent",stage:"Prospect"},
+    {name:"Fatima Al-Rashid",email:"fatima@example.com",origin:"other",degree:"master",experience:5,ielts:7.5,budget:35000,courses:["Public Policy","Governance"],pathway:"feepay",priority:"normal",stage:"Applied",archiveData:{outcome:"scholarship_won",institution:"University of Edinburgh",scholarship:"Chevening Scholarship",value:35000,startDate:"2025-09",notes:"Excellent candidate. Willing to refer.",referral:true},stage:"Archived"},
+    {name:"Emmanuel Ncube",email:"emmanuel@example.com",origin:"rwanda",degree:"master",experience:2,ielts:6.5,budget:0,courses:["Environmental Science","Climate"],pathway:"scholarship",priority:"idle",stage:"Prospect"},
+    {name:"Grace Akello",email:"grace@example.com",origin:"uganda",degree:"master",experience:1,ielts:6.0,budget:5000,courses:["Business","Entrepreneurship"],pathway:"both",priority:"normal",stage:"Documents",stage:"Alumni",archiveData:{outcome:"graduated",institution:"Strathmore University Business School",scholarship:"Self-funded MBA",value:8000,startDate:"2023-09",notes:"Graduated with distinction. Now refers 2 clients/year.",referral:true}},
+    {name:"Moses Wanjiru",email:"moses@example.com",origin:"kenya",degree:"master",experience:2,ielts:6.5,budget:0,courses:["Agriculture","Food Security"],pathway:"scholarship",priority:"normal",stage:"Outcome"},
+  ];
+  return d.map((c,i)=>({id:i+1,...c,applications:[],documents:[],notes:[],motivationLetters:{},checklist:{},tags:[],savedOpps:[],archiveData:c.archiveData||null,referral:c.referral||'organic',addedDate:new Date(Date.now()-i*8*86400000).toISOString()}));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+function toast(msg,type=''){
+  const s=document.getElementById('toastStack');
+  const t=document.createElement('div');t.className='toast'+(type?' '+type:'');t.textContent=msg;
+  s.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity 0.3s';setTimeout(()=>t.remove(),300);},3000);
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function dlClass(dl){if(dl==='Rolling')return 'dl-far';const d=Math.ceil((new Date(dl)-Date.now())/86400000);return d<30?'dl-soon':d<90?'dl-mod':'dl-far';}
+function daysLeft(dl){if(dl==='Rolling')return '∞';const d=Math.ceil((new Date(dl)-Date.now())/86400000);return d<0?'Passed':d===999?'∞':d+' days';}
+
+// ═══════════════════════════════════════════════════════════════
+// PORTAL SWITCH
+// ═══════════════════════════════════════════════════════════════
+function switchPortal(p){
+  if(p==='advisor'&&!S.advisorAuth){openModal('advisorLoginModal');return;}
+  document.getElementById('studentPortal').style.display=p==='student'?'flex':'none';
+  document.getElementById('advisorPortal').style.display=p==='advisor'?'flex':'none';
+  document.getElementById('navStudent').classList.toggle('active',p==='student');
+  document.getElementById('navAdvisor').classList.toggle('active',p==='advisor');
+  if(p==='advisor'){renderAdvOverview();renderCRM();}
+}
+function verifyAdvisor(){
+  if(document.getElementById('advisorPwd').value==='FutureGate2025'){
+    S.advisorAuth=true;closeModal('advisorLoginModal');
+    switchPortal('advisor');toast('Advisor portal unlocked ✓','ok');
+  }else{document.getElementById('loginErr').style.display='block';}
+}
+document.getElementById('advisorAccessBtn').onclick=()=>openModal('advisorLoginModal');
+document.getElementById('advisorPwd').addEventListener('keydown',e=>{if(e.key==='Enter')verifyAdvisor();});
+
+// ═══════════════════════════════════════════════════════════════
+// STUDENT — PROFILE
+// ═══════════════════════════════════════════════════════════════
+function getCS(){return S.students.find(s=>s.email===S.currentEmail);}
+function saveProfile(){
+  const email=document.getElementById('sEmail').value.trim();
+  if(!email){toast('Email required','err');return;}
+  let s=getCS();
+  if(!s){s={id:Date.now(),applications:[],documents:[],notes:[],motivationLetters:{},checklist:{},priority:'normal',stage:'Prospect',tags:[],savedOpps:[],archiveData:null,referral:'organic',addedDate:new Date().toISOString()};S.students.push(s);}
+  s.name=document.getElementById('sName').value.trim();
+  s.email=email;s.origin=document.getElementById('sOrigin').value;
+  s.degree=document.getElementById('sDegree').value;
+  s.experience=parseFloat(document.getElementById('sExp').value)||0;
+  s.ielts=parseFloat(document.getElementById('sIelts').value)||0;
+  s.budget=parseFloat(document.getElementById('sBudget').value)||0;
+  s.courses=[document.getElementById('sF1').value,document.getElementById('sF2').value,document.getElementById('sF3').value].filter(c=>c.trim());
+  s.pathway=s.budget>0?'both':'scholarship';
+  S.currentEmail=email;persist();
+  renderSBStats();renderDiscover();toast('Profile saved!','ok');
+}
+function loadProfileForm(){
+  const s=getCS();if(!s)return;
+  document.getElementById('sName').value=s.name||'';
+  document.getElementById('sEmail').value=s.email||'';
+  document.getElementById('sOrigin').value=s.origin||'';
+  document.getElementById('sDegree').value=s.degree||'master';
+  document.getElementById('sExp').value=s.experience||0;
+  document.getElementById('sIelts').value=s.ielts||0;
+  document.getElementById('sBudget').value=s.budget||0;
+  document.getElementById('sF1').value=s.courses?.[0]||'';
+  document.getElementById('sF2').value=s.courses?.[1]||'';
+  document.getElementById('sF3').value=s.courses?.[2]||'';
+}
+function renderSBStats(){
+  const s=getCS();if(!s)return;
+  const init=(s.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('profileAvatar').textContent=init;
+  document.getElementById('profileNameDisplay').textContent=s.name||'—';
+  document.getElementById('profileSubDisplay').textContent=`${s.degree||''} · ${s.origin||''} · IELTS ${s.ielts||'—'}`;
+  document.getElementById('statApps').textContent=(s.applications||[]).length;
+  document.getElementById('statSaved').textContent=(s.savedOpps||[]).length;
+  const r=calcReadiness(s);
+  document.getElementById('statReadiness').textContent=r+'%';
+  document.getElementById('rpReadiness').textContent=r+'%';
+  document.getElementById('rpBar').style.width=r+'%';
+  renderNextSteps(s);renderSavedOpps(s);
+}
+function calcReadiness(s){
+  if(!s)return 0;let sc=0;
+  if(s.name)sc+=5;if(s.email)sc+=5;if(s.origin)sc+=5;
+  if(s.ielts>=6.5)sc+=15;else if(s.ielts>0)sc+=8;
+  if(s.experience>0)sc+=10;
+  if(s.courses&&s.courses.length>0)sc+=10;
+  if(S.countries.length>0)sc+=5;
+  const ck=s.checklist||{};
+  const k=['cv','tr','en','ref','pp','ps','fin','med'];
+  sc+=Math.round((k.filter(x=>ck[x]).length/k.length)*30);
+  if((s.applications||[]).length>0)sc+=15;
+  return Math.min(100,sc);
+}
+function renderNextSteps(s){
+  const steps=[];
+  if(!s.ielts||s.ielts<6.5)steps.push('📝 Take or retake IELTS (target 6.5+)');
+  if(!s.courses||s.courses.length===0)steps.push('🎯 Set your fields of study');
+  if(S.countries.length===0)steps.push('🌍 Select target regions');
+  if(!(s.checklist||{}).cv)steps.push('📄 Upload your CV');
+  if(!(s.checklist||{}).tr)steps.push('📋 Upload your transcripts');
+  if(!(s.checklist||{}).ref)steps.push('✉️ Secure 2 reference letters');
+  if((s.applications||[]).length===0)steps.push('➕ Add your first application');
+  const el=document.getElementById('nextStepsList');
+  el.innerHTML=steps.slice(0,5).map(st=>`<div style="font-size:0.79rem;padding:6px 0;border-bottom:1px solid var(--border);color:var(--ink-mid);">${st}</div>`).join('')||'<div style="font-size:0.79rem;color:var(--emerald);">✅ Looking great — keep going!</div>';
+}
+function renderSavedOpps(s){
+  const saved=(s.savedOpps||[]).map(id=>OPP.find(o=>o.id===id)).filter(Boolean);
+  document.getElementById('savedOppsList').innerHTML=saved.length?saved.map(o=>`<div style="font-size:0.77rem;padding:5px 0;border-bottom:1px solid var(--border);"><strong>${o.name}</strong><br><span style="color:var(--ink-light);">${o.country}</span></div>`).join(''):'<div style="font-size:0.79rem;color:var(--ink-light);">Click ☆ on any opportunity to save it here.</div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// COUNTRIES
+// ═══════════════════════════════════════════════════════════════
+function renderChips(){
+  const regions=['Europe','Americas','Asia','Africa','Oceania','Global'];
+  const topC=['United Kingdom','Germany','Netherlands','USA','Canada','Australia','Sweden','France','Switzerland','Japan','South Korea','China','Turkey'];
+  const html=regions.map(r=>`<span class="chip ${S.countries.includes(r)?'on':''}" onclick="toggleC('${r}')">${r}</span>`).join('')+topC.map(c=>`<span class="chip ${S.countries.includes(c)?'on':''}" onclick="toggleC('${c}')">${c}</span>`).join('');
+  document.getElementById('countryChips').innerHTML=html;
+  document.getElementById('activeRegionBadge').textContent=S.countries.length?S.countries.join(', '):'All regions';
+}
+function toggleC(c){if(S.countries.includes(c))S.countries=S.countries.filter(x=>x!==c);else S.countries.push(c);persist();renderChips();renderDiscover();}
+function clearCountries(){S.countries=[];persist();renderChips();renderDiscover();}
+
+// ═══════════════════════════════════════════════════════════════
+// MATCH SCORING
+// ═══════════════════════════════════════════════════════════════
+function match(opp,s,courses){
+  if(!s||!courses||courses.length===0)return 0;
+  let sc=0;
+  // Field
+  for(let c of courses){
+    if(opp.fields.includes('any')){sc+=28;break;}
+    if(opp.fields.some(f=>c.toLowerCase().includes(f)||f.includes(c.toLowerCase().split(' ')[0]))){sc+=28;break;}
+  }
+  // Origin eligibility
+  if(opp.origin==='all'||opp.origin==='commonwealth'){sc+=20;}
+  else if(Array.isArray(opp.origin)&&opp.origin.includes(s.origin)){sc+=20;}
+  else return 5; // not eligible
+  // IELTS
+  if(s.ielts>=opp.ielts||opp.ielts===0)sc+=15;
+  else if(s.ielts>=opp.ielts-0.5)sc+=8;
+  else sc+=3;
+  // Experience
+  if(s.experience>=opp.exp)sc+=12;
+  else sc+=Math.round((s.experience/Math.max(1,opp.exp))*12);
+  // Degree
+  if(s.degree===opp.degree)sc+=10;else if(opp.degree==='master'&&s.degree==='bachelor')sc+=5;
+  // Budget vs fee
+  if(opp.pathway==='feepay'||opp.pathway==='partial'){
+    if(s.budget>=opp.fee)sc+=15;else if(opp.fee===0)sc+=15;else sc+=3;
+  }
+  return Math.min(97,sc);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DISCOVER
+// ═══════════════════════════════════════════════════════════════
+function setPF(t,el){S.pathwayFilter=t;document.querySelectorAll('[data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===t));renderDiscover();}
+function renderDiscover(){
+  const s=getCS();
+  const courses=s?(s.courses||[]):[];
+  let opps=OPP.slice();
+  if(S.pathwayFilter!=='all')opps=opps.filter(o=>o.pathway===S.pathwayFilter);
+  if(S.countries.length>0)opps=opps.filter(o=>S.countries.some(c=>o.region===c||o.country===c||c==='Global'||o.region==='Global'));
+  if(s&&s.budget===0)opps=opps.filter(o=>o.pathway!=='feepay');
+  const scored=opps.map(o=>({...o,sc:match(o,s,courses)})).sort((a,b)=>b.sc-a.sc);
+  const saved=s?(s.savedOpps||[]):[];
+  const applied=s?(s.applications||[]).map(a=>a.oppId):[];
+  document.getElementById('discoverCount').textContent=`${scored.length} opportunities found`;
+  if(scored.length===0){document.getElementById('discoverGrid').innerHTML='<div class="empty-state"><div class="ei">🔍</div><p>No opportunities match your filters. Try selecting more regions or adjusting your pathway type.</p></div>';return;}
+  document.getElementById('discoverGrid').innerHTML=scored.map(o=>`
+    <div class="opp-card ${saved.includes(o.id)?'saved':''}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div style="flex:1;">
+          <span class="badge ${o.pathway==='scholarship'?'bg-green':o.pathway==='feepay'?'bg-blue':o.pathway==='partial'?'bg-gold':'bg-purple'}" style="margin-bottom:5px;">
+            ${o.pathway==='scholarship'?'🏆 Scholarship':o.pathway==='feepay'?'💳 Fee-Paying':o.pathway==='partial'?'⚖️ Partial Bursary':'🤝 Student Loan'}
+          </span>
+          <div class="opp-title">${o.name}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="match-score">${o.sc}%</div>
+          <div class="match-lbl">match</div>
+        </div>
+      </div>
+      <div class="opp-meta">${o.provider} · ${o.country} · ${o.deadline==='Rolling'?'Rolling admissions':`<span class="dl-dot ${dlClass(o.deadline)}"></span>Deadline: ${o.deadline}`}</div>
+      ${o.fee>0?`<div style="font-size:0.74rem;color:var(--sky);margin-bottom:4px;">💰 ~$${o.fee.toLocaleString()}/yr tuition</div>`:''}
+      <div class="opp-coverage">${o.coverage}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">${o.fields.slice(0,4).map(f=>`<span class="badge bg-gray">${f}</span>`).join('')}</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${o.sc}%"></div></div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+        ${applied.includes(o.id)?`<button class="btn btn-outline btn-sm" disabled style="opacity:0.5;">✓ Added</button>`:`<button class="btn btn-primary btn-sm" onclick="addApp(${o.id})">+ Apply</button>`}
+        <button class="btn btn-outline btn-sm" onclick="toggleSave(${o.id})">${saved.includes(o.id)?'★ Saved':'☆ Save'}</button>
+        <a href="${o.url}" target="_blank" class="btn btn-outline btn-sm" style="text-decoration:none;">🔗 Official Site</a>
+      </div>
+    </div>`).join('');
+}
+function toggleSave(id){const s=getCS();if(!s){toast('Complete profile first','err');return;}s.savedOpps=s.savedOpps||[];if(s.savedOpps.includes(id))s.savedOpps=s.savedOpps.filter(x=>x!==id);else s.savedOpps.push(id);persist();renderDiscover();renderSavedOpps(s);}
+function addApp(id){
+  const s=getCS();if(!s){toast('Complete profile first','err');return;}
+  if((s.applications||[]).some(a=>a.oppId===id)){toast('Already added');return;}
+  const o=OPP.find(x=>x.id===id);
+  s.applications=s.applications||[];
+  s.applications.push({oppId:id,stage:'Prospect',essay:'',deadline:o.deadline,addedDate:new Date().toISOString(),checklist:{cv:false,transcript:false,refs:false,essay:false,english:s.ielts>=o.ielts,finance:o.pathway==='feepay'?false:true}});
+  persist();renderSBStats();renderDiscover();toast(`Added: ${o.name}`,'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STUDENT TABS
+// ═══════════════════════════════════════════════════════════════
+function showSTab(t){
+  ['discover','applications','documents','calendar'].forEach(x=>document.getElementById('tab-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('#studentTabGroup .tab-btn').forEach((b,i)=>b.classList.toggle('active',['discover','applications','documents','calendar'][i]===t));
+  if(t==='applications')renderApps();
+  if(t==='documents')renderSDocs();
+  if(t==='calendar')renderDeadlines();
+}
+function renderApps(){
+  const s=getCS();const apps=s?(s.applications||[]):[];const el=document.getElementById('appsPipeline');
+  if(apps.length===0){el.innerHTML='<div class="empty-state"><div class="ei">📋</div><p>No applications yet. Discover opportunities and click "+ Apply".</p></div>';return;}
+  el.innerHTML=apps.map(app=>{
+    const o=OPP.find(x=>x.id===app.oppId);
+    const ck=app.checklist||{};const done=Object.values(ck).filter(Boolean).length;const tot=Object.keys(ck).length;
+    const si=STAGES.indexOf(app.stage);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <span class="badge ${o?.pathway==='scholarship'?'bg-green':'bg-blue'}" style="margin-bottom:4px;">${o?.pathway==='scholarship'?'🏆':'💳'} ${o?.pathway}</span>
+          <div style="font-weight:600;font-size:0.9rem;">${o?.name||'Unknown'}</div>
+          <div style="font-size:0.74rem;color:var(--ink-light);">${o?.provider} · ${o?.country} · Deadline: ${app.deadline}</div>
+        </div>
+        <select class="fs" style="width:auto;padding:5px 10px;font-size:0.76rem;" onchange="updateAppStage(${app.oppId},this.value)">
+          ${STAGES.map(st=>`<option ${app.stage===st?'selected':''}>${st}</option>`).join('')}
+        </select>
+      </div>
+      <div class="stage-bar">${STAGES.map((st,i)=>`<div class="stage-seg ${i<si?'done':i===si?'cur':''}"></div>`).join('')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;">
+        <span style="font-size:0.74rem;color:var(--ink-light);">Tasks: ${done}/${tot}</span>
+        <button class="btn btn-outline btn-xs" onclick="toggleCL('cl-${app.oppId}')">Checklist ▾</button>
+      </div>
+      <div id="cl-${app.oppId}" style="display:none;">
+        <ul class="cl">${Object.keys(ck).map(k=>`<li><input type="checkbox" class="chkbox" ${ck[k]?'checked':''} onchange="updateCL(${app.oppId},'${k}',this.checked)"><label class="${ck[k]?'done-lbl':''}">${k}</label></li>`).join('')}</ul>
+        <button class="btn btn-outline btn-sm" onclick="openEssay('student',${app.oppId})">✏️ Personal Statement</button>
+      </div>
+    </div>`;}).join('');
+}
+function toggleCL(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='none'?'block':'none';}
+function updateAppStage(id,st){const s=getCS();const a=s&&(s.applications||[]).find(a=>a.oppId===id);if(a){a.stage=st;persist();renderApps();}}
+function updateCL(id,k,v){const s=getCS();const a=s&&(s.applications||[]).find(a=>a.oppId===id);if(a){a.checklist[k]=v;persist();renderApps();}}
+function renderSDocs(){
+  const s=getCS();const docs=s?(s.documents||[]):[];
+  document.getElementById('sDocList').innerHTML=docs.length?docs.map((d,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:6px;font-size:0.8rem;"><span style="font-size:1rem;">📄</span><span style="flex:1;">${d.name}</span><button class="btn btn-outline btn-xs" onclick="removeSDoc(${i})">✕</button></div>`).join(''):'<p style="font-size:0.8rem;color:var(--ink-light);">No documents uploaded.</p>';
+}
+document.getElementById('sFileIn').addEventListener('change',async e=>{
+  const s=getCS();if(!s){toast('Save profile first','err');return;}
+  for(let f of e.target.files){s.documents=s.documents||[];s.documents.push({name:f.name,size:f.size,addedDate:new Date().toISOString()});}
+  persist();renderSDocs();toast('Uploaded','ok');
+});
+function removeSDoc(i){const s=getCS();if(s){s.documents.splice(i,1);persist();renderSDocs();}}
+function updateDocR(){
+  const keys=['cv','tr','en','ref','pp','ps','fin','med'];
+  const done=keys.filter(k=>document.getElementById('ck_'+k)?.checked).length;
+  const pct=Math.round((done/keys.length)*100);
+  document.getElementById('docRNum').textContent=pct+'%';
+  document.getElementById('docRBar').style.width=pct+'%';
+  const s=getCS();if(s){keys.forEach(k=>{s.checklist[k]=document.getElementById('ck_'+k)?.checked||false;});persist();renderSBStats();}
+}
+function renderDeadlines(){
+  const s=getCS();const apps=s?(s.applications||[]):[];
+  const items=apps.map(a=>{const o=OPP.find(x=>x.id===a.oppId);const d=a.deadline==='Rolling'?999:Math.ceil((new Date(a.deadline)-Date.now())/86400000);return{o,d,deadline:a.deadline};}).sort((a,b)=>a.d-b.d);
+  document.getElementById('deadlineList').innerHTML=items.length?items.map(it=>`<div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid var(--border);font-size:0.82rem;"><div><span class="dl-dot ${dlClass(it.deadline)}"></span><strong>${it.o?.name||'—'}</strong></div><div style="text-align:right;"><div style="font-weight:600;">${it.deadline}</div><div style="color:var(--ink-light);font-size:0.7rem;">${daysLeft(it.deadline)}</div></div></div>`).join(''):'<div class="empty-state"><div class="ei">📅</div><p>Add applications to see deadlines here.</p></div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ESSAY
+// ═══════════════════════════════════════════════════════════════
+function openEssay(type,oppId,advEmail){
+  S.essayTarget={type,oppId,advEmail};
+  const o=OPP.find(x=>x.id===oppId);
+  document.getElementById('essayModalTitle').textContent=`Personal Statement — ${o?.name}`;
+  if(type==='student'){const s=getCS();const a=(s?.applications||[]).find(a=>a.oppId===oppId);document.getElementById('essayTA').value=a?.essay||'';}
+  else{const s=S.students.find(s=>s.email===advEmail);document.getElementById('essayTA').value=s?.motivationLetters?.[oppId]||'';}
+  openModal('essayModal');
+}
+function saveEssay(){
+  const{type,oppId,advEmail}=S.essayTarget||{};
+  const val=document.getElementById('essayTA').value;
+  if(type==='student'){const s=getCS();const a=(s?.applications||[]).find(a=>a.oppId===oppId);if(a){a.essay=val;persist();toast('Statement saved','ok');}}
+  else{const s=S.students.find(s=>s.email===advEmail);if(s){s.motivationLetters=s.motivationLetters||{};s.motivationLetters[oppId]=val;persist();toast('Letter saved','ok');}}
+  closeModal('essayModal');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADVISOR CRM
+// ═══════════════════════════════════════════════════════════════
+function setCF(f,el){S.crmFilter=f;document.querySelectorAll('[data-cf]').forEach(b=>b.classList.toggle('on',b.dataset.cf===f));renderCRM();}
+function renderCRM(){
+  const q=(document.getElementById('crmSearch')?.value||'').toLowerCase();
+  let list=S.students;
+  if(q)list=list.filter(s=>(s.name+s.email+s.origin+(s.courses||[]).join()).toLowerCase().includes(q));
+  if(S.crmFilter==='urgent')list=list.filter(s=>s.priority==='urgent');
+  if(S.crmFilter==='active')list=list.filter(s=>STAGES.includes(s.stage)&&s.stage!=='Prospect');
+  if(S.crmFilter==='scholarship')list=list.filter(s=>s.pathway==='scholarship'||s.pathway==='both');
+  if(S.crmFilter==='feepay')list=list.filter(s=>s.pathway==='feepay'||s.pathway==='both');
+  if(S.crmFilter==='archive')list=list.filter(s=>s.stage==='Archived');
+  if(S.crmFilter==='alumni')list=list.filter(s=>s.stage==='Alumni');
+  document.getElementById('crmCount').textContent=`${list.length} client${list.length!==1?'s':''}`;
+  document.getElementById('crmList').innerHTML=list.map(s=>`
+    <div class="client-row ${S.currentAdvisorEmail===s.email?'active':''} ${s.stage==='Archived'||s.stage==='Alumni'?'archived':''}" onclick="openClient('${s.email}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div class="cn">${s.name||s.email}</div>
+        <span class="flag ${s.stage==='Archived'||s.stage==='Alumni'?'flag-archived':s.priority==='urgent'?'flag-urgent':s.priority==='idle'?'flag-idle':'flag-normal'}"></span>
+      </div>
+      <div class="cs">${s.origin} · ${s.degree} · IELTS ${s.ielts||'?'}</div>
+      <div class="ctags">
+        <span class="badge ${s.pathway==='scholarship'?'bg-green':s.pathway==='feepay'?'bg-blue':'bg-gold'}">${s.pathway}</span>
+        <span class="badge ${s.stage==='Archived'?'bg-purple':s.stage==='Alumni'?'bg-teal':'bg-gray'}">${s.stage}</span>
+        ${s.priority==='urgent'?'<span class="badge bg-red">⚠️</span>':''}
+        ${s.stage==='Alumni'&&s.archiveData?.referral?'<span class="badge bg-teal">🎓 Alumni</span>':''}
+      </div>
+    </div>`).join('');
+}
+function openClient(email){
+  S.currentAdvisorEmail=email;renderCRM();
+  document.getElementById('crmOverviewPanel').style.display='none';
+  document.getElementById('crmClientPanel').style.display='block';
+  renderClientDetail(email);
+}
+function backToOverview(){S.currentAdvisorEmail=null;document.getElementById('crmOverviewPanel').style.display='block';document.getElementById('crmClientPanel').style.display='none';renderAdvOverview();}
+
+function renderClientDetail(email){
+  const s=S.students.find(x=>x.email===email);if(!s)return;
+  const el=document.getElementById('crmClientPanel');
+  const isArchived=s.stage==='Archived'||s.stage==='Alumni';
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+      <div>
+        <button class="btn btn-outline btn-sm" onclick="backToOverview()">← Back</button>
+        <span style="font-size:1.2rem;font-weight:700;font-family:'DM Serif Display',serif;margin-left:10px;">${s.name}</span>
+        <span class="badge ${isArchived?s.stage==='Alumni'?'bg-teal':'bg-purple':s.priority==='urgent'?'bg-red':'bg-gold'}" style="margin-left:6px;">${isArchived?s.stage:s.priority}</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${!isArchived?`
+          <select class="fs" style="width:auto;padding:5px 10px;font-size:0.76rem;" onchange="updatePriority('${email}',this.value)">
+            <option value="urgent" ${s.priority==='urgent'?'selected':''}>🔴 Urgent</option>
+            <option value="normal" ${s.priority==='normal'?'selected':''}>🟡 Normal</option>
+            <option value="idle" ${s.priority==='idle'?'selected':''}>⚫ Idle</option>
+          </select>
+          <select class="fs" style="width:auto;padding:5px 10px;font-size:0.76rem;" onchange="updateStage('${email}',this.value)">
+            ${STAGES.map(st=>`<option ${s.stage===st?'selected':''}>${st}</option>`).join('')}
+          </select>
+          <button class="btn btn-red btn-sm" onclick="openArchive('${email}')">📦 Archive Client</button>`
+        :`<span class="badge ${s.stage==='Alumni'?'bg-teal':'bg-purple'}" style="font-size:0.82rem;padding:6px 12px;">${s.stage==='Alumni'?'🎓 Alumni / Graduated':'📦 Archived'}</span>
+          <button class="btn btn-outline btn-sm" onclick="reactivateClient('${email}')">↩ Reactivate</button>`}
+      </div>
+    </div>
+
+    ${isArchived&&s.archiveData?`
+    <div class="archive-banner">
+      <div class="icon">${s.stage==='Alumni'?'🎓':'📦'}</div>
+      <div>
+        <div style="font-weight:700;font-size:0.92rem;">${s.archiveData.institution||'—'} ${s.archiveData.scholarship?'· '+s.archiveData.scholarship:''}</div>
+        <div style="font-size:0.78rem;color:var(--ink-mid);margin-top:3px;">
+          Outcome: <strong>${s.archiveData.outcome?.replace(/_/g,' ')}</strong>
+          ${s.archiveData.value?` · Value: $${parseInt(s.archiveData.value).toLocaleString()}`:''}
+          ${s.archiveData.startDate?` · Started: ${s.archiveData.startDate}`:''}
+        </div>
+        ${s.archiveData.notes?`<div style="font-size:0.76rem;color:var(--ink-mid);margin-top:4px;font-style:italic;">"${s.archiveData.notes}"</div>`:''}
+        ${s.archiveData.referral?'<span class="badge bg-teal" style="margin-top:6px;">✅ Consented to alumni referrals</span>':''}
+      </div>
+    </div>`:''}
+
+    <div class="adv-tabs">
+      <button class="adv-tab active" onclick="showAdvTab('ov','${email}',this)">Overview</button>
+      <button class="adv-tab" onclick="showAdvTab('apps','${email}',this)">Applications</button>
+      <button class="adv-tab" onclick="showAdvTab('docs','${email}',this)">Documents</button>
+      <button class="adv-tab" onclick="showAdvTab('letter','${email}',this)">Motivation Letter</button>
+      <button class="adv-tab" onclick="showAdvTab('notes','${email}',this)">Notes</button>
+    </div>
+
+    <div id="adv_ov">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+        <div class="card"><div class="card-title">Profile</div>
+          <table><tr><td>Email</td><td>${s.email}</td></tr><tr><td>Origin</td><td>${s.origin}</td></tr>
+          <tr><td>Degree</td><td>${s.degree}</td></tr><tr><td>IELTS</td><td>${s.ielts||'Not taken'}</td></tr>
+          <tr><td>Experience</td><td>${s.experience} yrs</td></tr>
+          <tr><td>Budget</td><td>${s.budget>0?'$'+s.budget.toLocaleString()+'/yr':'Scholarship only'}</td></tr>
+          <tr><td>Pathway</td><td>${s.pathway}</td></tr>
+          <tr><td>Fields</td><td>${(s.courses||[]).join(', ')||'—'}</td></tr>
+          <tr><td>Referral</td><td>${s.referral||'organic'}</td></tr>
+          <tr><td>Added</td><td>${s.addedDate?.split('T')[0]||'—'}</td></tr></table>
+        </div>
+        <div class="card"><div class="card-title">Readiness</div>
+          <div class="gauge"><div class="gauge-num">${calcReadiness(s)}%</div><div class="gauge-lbl">Overall Readiness</div>
+          <div class="gauge-wrap"><div class="gauge-fill" style="width:${calcReadiness(s)}%"></div></div></div>
+          ${!isArchived?`<div style="margin-top:10px;"><div class="sb-label">Pipeline</div>
+          <div class="stage-bar">${STAGES.map((st,i)=>{const si=STAGES.indexOf(s.stage);return`<div class="stage-seg ${i<si?'done':i===si?'cur':''}" title="${st}"></div>`}).join('')}</div>
+          <div style="font-size:0.74rem;color:var(--ink-mid);margin-top:3px;">${s.stage}</div></div>`:''}
+        </div>
+      </div>
+      <div class="card"><div class="card-title">Applications <span class="badge bg-gray">${(s.applications||[]).length}</span></div>
+        ${(s.applications||[]).length===0?'<p style="font-size:0.8rem;color:var(--ink-light);">No applications.</p>':
+        (s.applications||[]).map(a=>{const o=OPP.find(x=>x.id===a.oppId);const ck=a.checklist||{};const done=Object.values(ck).filter(Boolean).length;const tot=Object.keys(ck).length;
+        return`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:0.8rem;"><div><strong>${o?.name}</strong><span class="badge ${o?.pathway==='scholarship'?'bg-green':'bg-blue'}" style="margin-left:6px;">${o?.pathway}</span></div><div style="text-align:right;">${done}/${tot} tasks<br><span style="color:var(--ink-light);">${a.deadline}</span></div></div>`;}).join('')}
+      </div>
+    </div>
+
+    <div id="adv_apps" style="display:none;">
+      <div class="card"><div class="card-title">Applications & Checklists</div>
+        ${(s.applications||[]).length===0?'<p style="font-size:0.8rem;color:var(--ink-light);">No applications.</p>':
+        (s.applications||[]).map(a=>{const o=OPP.find(x=>x.id===a.oppId);const ck=a.checklist||{};
+        return`<div style="margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <strong>${o?.name}</strong><span class="badge ${o?.pathway==='scholarship'?'bg-green':'bg-blue'}">${o?.pathway}</span>
+          </div>
+          <ul class="cl">${Object.keys(ck).map(k=>`<li><input type="checkbox" class="chkbox" ${ck[k]?'checked':''} onchange="advCL('${email}',${a.oppId},'${k}',this.checked)"><label class="${ck[k]?'done-lbl':''}">${k}</label></li>`).join('')}</ul>
+          <button class="btn btn-outline btn-sm" onclick="openEssay('adv',${a.oppId},'${email}')">✏️ Statement</button>
+        </div>`;}).join('')}
+      </div>
+    </div>
+
+    <div id="adv_docs" style="display:none;">
+      <div class="card"><div class="card-title">Client Documents</div>
+        <div class="drop-zone" onclick="document.getElementById('advFI_${s.id}').click()">📎 Upload documents for ${s.name}</div>
+        <input type="file" id="advFI_${s.id}" style="display:none" multiple onchange="advUpload('${email}',this)">
+        <div style="margin-top:10px;">
+          ${(s.documents||[]).length===0?'<p style="font-size:0.8rem;color:var(--ink-light);">No documents.</p>':
+          (s.documents||[]).map(d=>`<div style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:5px;font-size:0.79rem;"><span>📄</span><span style="flex:1;">${d.name}</span><span style="color:var(--ink-light);font-size:0.68rem;">${d.addedDate?.split('T')[0]||''}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div id="adv_letter" style="display:none;">
+      <div class="card"><div class="card-title">Motivation Letter Generator</div>
+        ${s.budget>0?'<div style="background:var(--sky-light);border:1px solid #b3ceea;border-radius:var(--radius-sm);padding:10px 13px;font-size:0.79rem;color:var(--sky);margin-bottom:12px;">💳 Fee-paying client — letter should emphasise financial readiness & career ROI.</div>':''}
+        <div class="fg"><label class="fl">Programme</label>
+          <select class="fs" id="lSel_${s.id}">
+            <option value="">Select a programme</option>
+            ${(s.applications||[]).map(a=>{const o=OPP.find(x=>x.id===a.oppId);return o?`<option value="${o.id}">${o.name}</option>`:''}).join('')}
+          </select>
+        </div>
+        <div id="lEd_${s.id}" contenteditable="true" class="letter-editor">Select a programme above then click AI Generate.</div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="genLetter('${email}')">🤖 AI Generate</button>
+          <button class="btn btn-outline btn-sm" onclick="saveLetter('${email}')">💾 Save</button>
+          <button class="btn btn-outline btn-sm" onclick="dlLetter('${email}')">📥 Download</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="adv_notes" style="display:none;">
+      <div class="card"><div class="card-title">Advisor Notes</div>
+        <textarea class="fta" id="noteIn_${s.id}" placeholder="Add a note..."></textarea>
+        <button class="btn btn-primary btn-sm" onclick="addNote('${email}')" style="margin-top:6px;">Add Note</button>
+        <div style="margin-top:14px;" id="notesList_${s.id}">
+          ${(s.notes||[]).slice().reverse().map(n=>`<div class="note-item"><div class="note-date">${n.date}</div>${n.text}</div>`).join('')||'<p style="font-size:0.79rem;color:var(--ink-light);">No notes.</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function showAdvTab(t,email,el){
+  ['ov','apps','docs','letter','notes'].forEach(x=>{const d=document.getElementById('adv_'+x);if(d)d.style.display=x===t?'block':'none';});
+  document.querySelectorAll('.adv-tab').forEach(b=>b.classList.remove('active'));el.classList.add('active');
+}
+function updatePriority(email,p){const s=S.students.find(x=>x.email===email);if(s){s.priority=p;persist();renderCRM();renderClientDetail(email);}}
+function updateStage(email,st){const s=S.students.find(x=>x.email===email);if(s){s.stage=st;persist();renderCRM();renderClientDetail(email);}}
+function advCL(email,oppId,k,v){const s=S.students.find(x=>x.email===email);const a=(s?.applications||[]).find(a=>a.oppId===oppId);if(a){a.checklist[k]=v;persist();}}
+function advUpload(email,input){const s=S.students.find(x=>x.email===email);if(!s)return;for(let f of input.files){s.documents=s.documents||[];s.documents.push({name:f.name,addedDate:new Date().toISOString()});}persist();renderClientDetail(email);toast('Uploaded','ok');}
+function addNote(email){const s=S.students.find(x=>x.email===email);if(!s)return;const inp=document.getElementById('noteIn_'+s.id);const txt=inp?.value?.trim();if(!txt)return;s.notes=s.notes||[];s.notes.push({text:txt,date:new Date().toLocaleDateString()});inp.value='';persist();renderClientDetail(email);toast('Note added','ok');}
+function genLetter(email){
+  const s=S.students.find(x=>x.email===email);if(!s)return;
+  const sel=document.getElementById('lSel_'+s.id);const oppId=parseInt(sel?.value);if(!oppId){toast('Select a programme','err');return;}
+  const o=OPP.find(x=>x.id===oppId);const isFeePay=o.pathway==='feepay';
+  const letter=`Dear ${o.name} Selection Committee,\n\nI am writing to express my sincere interest in the ${o.name} offered by ${o.provider}${o.country!=='Various'&&o.country!=='Global'?' in '+o.country:''}.\n\nWith ${s.experience} year${s.experience!==1?'s':''} of professional experience in ${(s.courses||['my field']).join(' and ')}, I have built a strong foundation in the areas this programme values most. My academic background and commitment to excellence have prepared me well for advanced study at this level.\n${isFeePay?`\nI have secured the financial resources necessary for this programme and view this investment as a strategic step in my career development. I am fully committed to the journey and the return it will generate for my professional trajectory and the communities I serve.\n`:`\nThis scholarship represents a life-changing opportunity to remove barriers that would otherwise prevent talented individuals like myself from accessing world-class education. I am committed to returning this investment to my home country of ${s.origin} through applied practice and leadership.\n`}\nMy research interests align strongly with ${o.fields.slice(0,2).join(' and ')}. I am motivated by both the academic rigour and the global network that ${o.provider} offers.\n\nI am a committed, driven, and community-oriented individual. I believe I would represent the values of ${o.provider} with integrity and distinction.\n\nYours sincerely,\n${s.name}`;
+  const ed=document.getElementById('lEd_'+s.id);if(ed)ed.innerText=letter;toast('Draft generated','ok');
+}
+function saveLetter(email){const s=S.students.find(x=>x.email===email);if(!s)return;const sel=document.getElementById('lSel_'+s.id);const ed=document.getElementById('lEd_'+s.id);if(!sel?.value){toast('Select a programme','err');return;}s.motivationLetters=s.motivationLetters||{};s.motivationLetters[sel.value]=ed?.innerHTML||'';persist();toast('Saved','ok');}
+function dlLetter(email){const s=S.students.find(x=>x.email===email);if(!s)return;const ed=document.getElementById('lEd_'+s.id);const blob=new Blob([`<!DOCTYPE html><html><head><style>body{font-family:Georgia,serif;max-width:700px;margin:60px auto;line-height:1.9;font-size:14px;color:#0d1117;}</style></head><body><pre style="font-family:inherit;white-space:pre-wrap;">${ed?.innerText||''}</pre></body></html>`],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`letter_${(s.name||'client').replace(' ','_')}.html`;a.click();}
+
+// ═══════════════════════════════════════════════════════════════
+// ARCHIVE / ALUMNI SYSTEM
+// ═══════════════════════════════════════════════════════════════
+function openArchive(email){
+  S.archiveTarget=email;
+  document.getElementById('archiveInstitution').value='';
+  document.getElementById('archiveScholarship').value='';
+  document.getElementById('archiveValue').value='';
+  document.getElementById('archiveStart').value='';
+  document.getElementById('archiveNotes').value='';
+  document.getElementById('archiveReferral').checked=false;
+  openModal('archiveModal');
+}
+function confirmArchive(){
+  const email=S.archiveTarget;const s=S.students.find(x=>x.email===email);if(!s)return;
+  const outcome=document.getElementById('archiveOutcome').value;
+  const referral=document.getElementById('archiveReferral').checked;
+  s.archiveData={
+    outcome,
+    institution:document.getElementById('archiveInstitution').value,
+    scholarship:document.getElementById('archiveScholarship').value,
+    value:document.getElementById('archiveValue').value,
+    startDate:document.getElementById('archiveStart').value,
+    notes:document.getElementById('archiveNotes').value,
+    referral,
+    archivedDate:new Date().toISOString(),
+  };
+  // Decide stage
+  if(outcome==='graduated'||outcome==='fees_paid'||outcome==='scholarship_won'||outcome==='enrolled_feepay'){
+    s.stage=referral?'Alumni':'Archived';
+  }else{
+    s.stage='Archived';
+  }
+  persist();closeModal('archiveModal');renderCRM();renderAdvOverview();
+  openClient(email); // re-render client detail
+  toast(`${s.name} archived as ${s.stage}`,'ok');
+}
+function reactivateClient(email){const s=S.students.find(x=>x.email===email);if(!s)return;s.stage='Prospect';s.archiveData=null;persist();renderCRM();renderAdvOverview();renderClientDetail(email);toast(`${s.name} reactivated`,'ok');}
+
+// ═══════════════════════════════════════════════════════════════
+// ADVISOR OVERVIEW
+// ═══════════════════════════════════════════════════════════════
+function renderAdvOverview(){
+  const all=S.students;
+  const active=all.filter(s=>!['Archived','Alumni'].includes(s.stage));
+  const archived=all.filter(s=>s.stage==='Archived');
+  const alumni=all.filter(s=>s.stage==='Alumni');
+  const urgent=active.filter(s=>s.priority==='urgent');
+  const scholar=active.filter(s=>s.pathway==='scholarship'||s.pathway==='both');
+  const feepay=active.filter(s=>s.pathway==='feepay'||s.pathway==='both');
+  const outcomes=alumni.concat(archived).filter(s=>s.archiveData?.outcome==='scholarship_won');
+  document.getElementById('advStats').innerHTML=`
+    <div class="stats-tile"><div class="num">${all.length}</div><div class="lbl">Total Clients</div></div>
+    <div class="stats-tile"><div class="num" style="color:var(--ink);">${active.length}</div><div class="lbl">Active</div></div>
+    <div class="stats-tile" style="border-color:var(--rose);"><div class="num" style="color:var(--rose);">${urgent.length}</div><div class="lbl">Urgent</div></div>
+    <div class="stats-tile" style="border-color:var(--emerald);"><div class="num" style="color:var(--emerald);">${scholar.length}</div><div class="lbl">Scholarship</div></div>
+    <div class="stats-tile" style="border-color:var(--sky);"><div class="num" style="color:var(--sky);">${feepay.length}</div><div class="lbl">Fee-Pay</div></div>
+    <div class="stats-tile" style="border-color:var(--purple);"><div class="num" style="color:var(--purple);">${archived.length}</div><div class="lbl">Archived</div></div>
+    <div class="stats-tile" style="border-color:var(--teal);"><div class="num" style="color:var(--teal);">${alumni.length}</div><div class="lbl">Alumni</div></div>
+    <div class="stats-tile" style="border-color:var(--gold);"><div class="num" style="color:var(--gold);">${outcomes.length}</div><div class="lbl">Won 🏆</div></div>
+  `;
+  // Kanban — full pipeline including archive
+  const allStages=[...STAGES,'Archived','Alumni'];
+  document.getElementById('advKanban').innerHTML=allStages.map(st=>`
+    <div class="k-col">
+      <div class="k-col-title">${st==='Alumni'?'🎓 '+st:st==='Archived'?'📦 '+st:st}<span style="background:var(--border);padding:1px 6px;border-radius:100px;">${all.filter(s=>s.stage===st).length}</span></div>
+      ${all.filter(s=>s.stage===st).map(s=>`
+        <div class="k-card ${['Archived','Alumni'].includes(s.stage)?'archived-card':''}" onclick="openClient('${s.email}')">
+          <div style="font-weight:600;">${s.name}</div>
+          <div style="color:var(--ink-light);font-size:0.7rem;margin-top:2px;">${s.origin} · ${s.ielts} IELTS</div>
+          <span class="badge ${s.pathway==='scholarship'?'bg-green':s.pathway==='feepay'?'bg-blue':'bg-gold'}">${s.pathway}</span>
+          ${s.priority==='urgent'?'<span class="badge bg-red">⚠️</span>':''}
+          ${s.stage==='Alumni'?'<span class="badge bg-teal">🎓</span>':''}
+          ${s.archiveData?.outcome?`<div style="font-size:0.65rem;color:var(--ink-light);margin-top:3px;">${s.archiveData.outcome.replace(/_/g,' ')}</div>`:''}
+        </div>`).join('')}
+    </div>`).join('');
+  // Urgent deadlines
+  const u30=[];
+  active.forEach(s=>(s.applications||[]).forEach(a=>{if(a.deadline!=='Rolling'){const d=Math.ceil((new Date(a.deadline)-Date.now())/86400000);if(d>0&&d<=30){const o=OPP.find(x=>x.id===a.oppId);u30.push({s,o,d,deadline:a.deadline});}}}));
+  u30.sort((a,b)=>a.d-b.d);
+  document.getElementById('urgentList').innerHTML=u30.length?u30.map(u=>`
+    <div style="display:flex;justify-content:space-between;padding:8px;border-radius:var(--radius-sm);background:var(--rose-light);margin-bottom:6px;font-size:0.78rem;cursor:pointer;" onclick="openClient('${u.s.email}')">
+      <div><strong>${u.s.name}</strong> — ${u.o?.name||'—'}</div>
+      <div style="text-align:right;"><strong style="color:var(--rose);">${u.d}d</strong><br>${u.deadline}</div>
+    </div>`).join(''):'<p style="font-size:0.79rem;color:var(--ink-light);">No urgent deadlines.</p>';
+  // Recent alumni
+  const recentAlumni=alumni.slice(-4).reverse();
+  document.getElementById('recentAlumni').innerHTML=recentAlumni.length?recentAlumni.map(s=>`
+    <div class="alumni-card" style="cursor:pointer;" onclick="openClient('${s.email}')">
+      <div class="alumni-name">${s.name}</div>
+      <div class="alumni-meta">${s.origin} · ${s.degree}</div>
+      <div class="alumni-win">🏆 ${s.archiveData?.institution||'—'} ${s.archiveData?.scholarship?'· '+s.archiveData.scholarship:''}</div>
+      ${s.archiveData?.value?`<div style="font-size:0.74rem;color:var(--ink-mid);">Award value: $${parseInt(s.archiveData.value).toLocaleString()}</div>`:''}
+      ${s.archiveData?.referral?'<span class="badge bg-teal" style="margin-top:6px;">✅ Refers new clients</span>':''}
+    </div>`).join(''):'<p style="font-size:0.79rem;color:var(--ink-light);">No alumni yet.</p>';
+}
+
+function saveNewClient(){
+  const name=document.getElementById('nc_name').value.trim();
+  const email=document.getElementById('nc_email').value.trim();
+  if(!name||!email){toast('Name and email required','err');return;}
+  if(S.students.find(s=>s.email===email)){toast('Already exists','err');return;}
+  const fields=document.getElementById('nc_fields').value.split(',').map(f=>f.trim()).filter(Boolean);
+  S.students.push({
+    id:Date.now(),name,email,
+    origin:document.getElementById('nc_origin').value,
+    degree:document.getElementById('nc_degree').value,
+    ielts:parseFloat(document.getElementById('nc_ielts').value)||0,
+    experience:parseFloat(document.getElementById('nc_exp').value)||0,
+    pathway:document.getElementById('nc_pathway').value,
+    priority:document.getElementById('nc_priority').value,
+    budget:parseFloat(document.getElementById('nc_budget').value)||0,
+    referral:document.getElementById('nc_referral').value,
+    courses:fields,stage:'Prospect',
+    applications:[],documents:[],notes:[],motivationLetters:{},checklist:{},tags:[],savedOpps:[],archiveData:null,
+    addedDate:new Date().toISOString()
+  });
+  persist();closeModal('addClientModal');renderCRM();renderAdvOverview();toast(`${name} added`,'ok');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('splashEnterBtn').addEventListener('click',()=>{
+  document.getElementById('splash').classList.add('hidden');
+  document.getElementById('app').classList.add('visible');
+  loadProfileForm();renderChips();renderDiscover();renderSBStats();
+});
+document.getElementById('saveProfileBtn').addEventListener('click',saveProfile);
+
+hydrate();
+</script>
+</body>
+</html>
